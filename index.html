@@ -10,67 +10,89 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <style>
-:root{color-scheme:dark;--bg:#101214;--ink:#fff;--dim:#a9b0b6;--line:#343a40;--bar:#dfe5ea;--btn:#fff;--btnink:#101214;--mark:#ff5a3c}
-#photo{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover}
-#shade{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(rgba(10,12,14,.62),rgba(10,12,14,.38) 45%,rgba(10,12,14,.86))}
-body.photo{--line:rgba(255,255,255,.34);--dim:#e3e7ea}body.photo main{text-shadow:0 1px 10px rgba(0,0,0,.75)}body.photo #main{text-shadow:none}
-body.edit #cam,body.edit #scale{visibility:hidden}
-body.over #photo,body.over #shade{display:none}
-#view{position:fixed;top:0;left:0;width:100%;height:100%}#car{grid-area:car;touch-action:none}
-#panel{position:fixed;right:0;bottom:0;left:0;height:52%;overflow-y:auto;background:#1c2024;color:#fff;padding:16px 20px;padding-bottom:max(16px,env(safe-area-inset-bottom));padding-right:max(20px,env(safe-area-inset-right));border-radius:18px 18px 0 0;-webkit-overflow-scrolling:touch}
-#panel .row{display:flex;align-items:center;flex-wrap:wrap;margin-bottom:10px}#panel .row>span{width:72px;color:#b9c0c6;font-size:15px}
-#panel .row button{min-height:46px;margin:3px 8px 3px 0;padding:0 14px;border-color:#4a525a;font-size:16px}#panel button[aria-pressed=true]{border:3px solid #fff}
-#panel .row .dot{width:46px;padding:0;border-radius:50%}#hue{width:56px;height:46px;padding:2px;background:none;border:1.5px solid #4a525a;border-radius:12px}
-#panel .credit{font-size:13px;color:#b9c0c6;margin:4px 0 12px}#done{width:100%;background:#fff;color:#101214;border:0;font-weight:700}
-main{position:relative}#right{display:flex;align-items:center;flex:none}#open{min-height:44px;margin-right:12px;font-size:15px;white-space:nowrap}
-body.over{--bg:#c4161c;--dim:#ffe1df;--line:#e4666a;--bar:#fff;--btnink:#a30f15;--mark:#fff}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--glass:rgba(17,13,30,.66);--edge:rgba(255,255,255,.13);--dim:#c3bcd6;--red:#e3162b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden}
-body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Thonburi","Noto Sans Thai",sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-main{height:100%;display:grid;gap:12px;grid-template:"top" auto "speed" auto "car" minmax(0,1fr) "cam" auto "scale" auto "stats" auto "limit" auto "go" auto/minmax(0,1fr);
-padding:16px 20px;padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-header{grid-area:top;display:flex;justify-content:space-between;align-items:center}
-#status{color:var(--dim);font-size:15px}#clock{font-size:30px;font-weight:600;line-height:1}
-#speedbox{grid-area:speed;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#speed{font-size:20vh;font-size:min(44vw,21vh);font-weight:700;line-height:.9;letter-spacing:-.04em}
-#unit{font-size:20px;color:var(--dim)}
-#cam{grid-area:cam;justify-self:center;min-height:44px;padding:6px 14px;border-radius:10px;text-align:center;font-size:14px;color:var(--dim)}#cam.near{background:#ffd21f;color:#101214;font-size:22px;font-weight:700;text-shadow:none}
-#scale{grid-area:scale;position:relative;height:46px}
-#track{position:absolute;top:0;left:0;right:0;height:14px;background:var(--line);border-radius:3px;overflow:hidden}
-#fill{height:100%;width:100%;background:var(--bar);transform-origin:left;transform:scaleX(0);transition:transform .4s linear}
-#mark{position:absolute;top:-5px;width:4px;height:24px;margin-left:-2px;background:var(--mark);border-radius:2px}
-#ticks span{position:absolute;top:22px;transform:translateX(-50%);font-size:14px;color:var(--dim)}
-#ticks span:first-child{transform:none}#ticks span:last-child{transform:translateX(-100%)}
-dl{grid-area:stats;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
-dt{font-size:14px;color:var(--dim)}dd{margin:0;font-size:28px;font-weight:600;line-height:1.15}dd small{font-size:15px;font-weight:400;color:var(--dim)}
-#limits{grid-area:limit;display:flex;align-items:center}#sound{margin-left:8px}
-#limits output{flex:1;text-align:center;line-height:1.2}#limits output b{display:block;font-size:22px}
-button{font:inherit;color:inherit;background:none;border:1.5px solid var(--line);border-radius:12px;min-height:52px;padding:0 16px;cursor:pointer}
-button:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-#limits output{white-space:nowrap;font-size:15px}#limits button{min-width:48px;padding:0 10px}#less,#more{font-size:26px}
-#go{grid-area:go;display:flex}#reset,#pin{margin-left:10px}#main{flex:2;background:var(--btn);color:var(--btnink);border:0;font-size:21px;font-weight:700;min-height:64px}#reset,#pin{flex:1;padding:0 8px}
-[hidden]{display:none!important}
+body{background:#0a0716;color:#fff;font:15px/1.35 "Sukhumvit Set",-apple-system,system-ui,"Noto Sans Thai",sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#sky,#photo,#shade,#view,#tint{position:fixed;top:0;left:0;width:100%;height:100%}
+#sky{background:#0a0716 center/cover}#photo{object-fit:cover}#shade{background:rgba(8,6,16,.45)}
+#tint{background:#c20a1c;opacity:0;transition:opacity .25s}body.over #tint{opacity:.8}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{position:relative;height:100%;display:flex;flex-direction:column;padding:16px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#stage{position:relative;flex:1;display:flex;flex-direction:column}
+#dial{position:relative;width:172px;height:172px;flex:none;z-index:1}
+#dial svg{position:absolute;top:0;left:0;width:100%;height:100%}#dial path{fill:none;stroke-linecap:round}
+#arc{stroke:#fff;transition:stroke-dashoffset .4s linear}#rail{stroke:rgba(255,255,255,.2)}#mark{stroke:#ff4a5c;stroke-width:4}body.over #mark{stroke:#fff}
+#num{position:absolute;top:0;left:0;width:100%;height:84%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#speed{font:700 70px/.95 -apple-system,system-ui,sans-serif;letter-spacing:-.04em}#unit{color:var(--dim);font-size:14px}
+#limit{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);min-height:40px;padding:0 14px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);font-size:14px;white-space:nowrap}
+#compass{position:absolute;top:4px;right:0;width:40%;height:44px;overflow:hidden;display:none}
+#tape{position:absolute;top:0;left:50%;height:100%;white-space:nowrap}#tape span{position:absolute;transform:translateX(-50%);font-size:14px;color:var(--dim)}#tape span::after{content:"";display:block;width:1px;height:9px;margin:3px auto 0;background:rgba(255,255,255,.5)}#tape .n{color:#ff5a6a;font-weight:700}
+#compass::after{content:"";position:absolute;left:50%;bottom:0;margin-left:-5px;border:5px solid transparent;border-bottom-color:#ff4a5c;border-top:0}
+#car{flex:1;touch-action:none}
+#cam{align-self:center;min-height:22px;font-size:13px;color:var(--dim);text-align:center;margin-bottom:6px;z-index:1}
+#cam.near{background:#ffd21f;color:#171200;font-size:21px;font-weight:700;padding:7px 18px;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.45)}
+#status{font-size:14px;margin-bottom:6px;z-index:1;text-align:center}
+dl{margin:0 0 10px;display:flex;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:8px 4px;z-index:1}
+dl div{flex:1;text-align:center}dt{font-size:12px;color:var(--dim)}dd{margin:0;font-size:19px;font-weight:700;line-height:1.2}dd small{font-size:12px;font-weight:400;color:var(--dim)}
+#head{position:absolute;top:14px;top:max(14px,env(safe-area-inset-top));right:16px;right:max(16px,env(safe-area-inset-right));text-align:right}
+#clock{font:600 50px/1 -apple-system,system-ui,sans-serif;letter-spacing:-.02em}#date{font-size:14px;color:#e6e0f2;margin-top:4px}
+#nav{display:flex;height:82px;border-radius:14px;background:#0a7f55;border:2px solid #fff;overflow:hidden;box-shadow:0 0 0 2px #0a7f55;margin:2px 2px 12px}
+#nav button{display:flex;align-items:center;justify-content:center;font-weight:700;width:100%}#nav button:active,.tile:active,#main:active{filter:brightness(1.25)}
+#map{flex:1.15;font-size:21px;border-right:2px solid #fff}#nav>div{flex:1;display:flex;flex-direction:column}#nav>div button{flex:1;font-size:16px}#home{border-bottom:2px solid #fff!important}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#nav svg{margin-right:8px}
+#tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-gap:8px;margin-bottom:12px}
+#apps{position:fixed;top:0;left:0;width:100%;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(12,8,24,.96);z-index:5;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+#apps header{display:flex;align-items:center;justify-content:space-between;font-size:22px;font-weight:700;margin-bottom:12px}#apps header button{min-height:46px;padding:0 20px;border-radius:14px;background:#fff;color:#17101f;font-size:16px;font-weight:700}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-gap:10px;margin-bottom:16px}#grid .tile{min-height:88px;font-size:13px;padding:6px}#grid img,#grid b{width:42px;height:42px;border-radius:11px}#grid b{display:flex;align-items:center;justify-content:center;font-size:20px}#grid .tile span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);font-size:11px;line-height:1.2;overflow:hidden}.tile span{margin-top:4px;white-space:nowrap}
+.tile:disabled{opacity:.38}.tile.add{border:1.5px dashed rgba(255,255,255,.5)}
+#go{display:flex}#main{flex:2.4;min-height:62px;border-radius:16px;background:var(--red);background:linear-gradient(#f0263b,#cf0f24);font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 26px rgba(227,22,43,.4)}
+#main svg{margin-right:10px}body.run #main{background:#fff;color:#17101f;box-shadow:none}#reset{flex:1;margin-left:10px;border-radius:16px;background:var(--glass);border:1px solid var(--edge);font-size:16px}
+#panel{position:fixed;right:0;bottom:0;left:0;height:56%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#17122a;padding:16px 18px;padding-bottom:max(16px,env(safe-area-inset-bottom));padding-right:max(18px,env(safe-area-inset-right));border-radius:20px 20px 0 0;z-index:5;box-shadow:0 0 60px rgba(0,0,0,.6)}
+.row{display:flex;align-items:center;flex-wrap:wrap;margin-bottom:8px}.row>span,.row>label{width:86px;color:var(--dim)}
+.row button,.row select,.row input[type=text]{min-height:44px;margin:3px 8px 3px 0;padding:0 13px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:#231c3b;font-size:16px}
+.row input[type=text]{flex:1;min-width:150px;user-select:text;-webkit-user-select:text}.row [aria-pressed=true]{background:#fff;color:#17101f;font-weight:700}
+.row .dot{width:44px;padding:0;border-radius:50%}.row .dot[aria-pressed=true]{box-shadow:0 0 0 3px #17122a,0 0 0 6px #fff}#hue{width:52px;height:44px;padding:2px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:none}
+.credit{font-size:13px;color:var(--dim)}#done{position:sticky;bottom:0;box-shadow:0 16px 0 16px #17122a;width:100%;min-height:50px;border-radius:14px;background:#fff;color:#17101f;font-weight:700;font-size:18px}
+#toast{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);background:#fff;color:#17101f;font-weight:700;padding:12px 18px;border-radius:14px;z-index:6;text-align:center;max-width:88%}
+body.edit #cam,body.edit #status,body.edit dl{visibility:hidden}
 @media(orientation:landscape){
-main{gap:8px 28px;grid-template:"top top top" auto "speed car stats" minmax(0,1fr) "cam cam limit" auto "scale scale go" auto/minmax(0,1fr) minmax(0,1fr) minmax(262px,1.1fr)}
-#speed{font-size:34vh;font-size:min(15.5vw,46vh)}#panel{left:auto;top:0;height:auto;width:50%;border-radius:18px 0 0 18px}dl{align-content:center;gap:4px 16px}dd{font-size:24px}#main{min-height:52px;font-size:19px}button{min-height:46px}#scale{align-self:end}}
-@media(orientation:landscape) and (min-height:500px){dl{gap:18px}dt{font-size:20px}dd{font-size:42px}dd small{font-size:20px}#main{font-size:26px}button,#main{min-height:68px}#limits output{font-size:19px}#limits output b{font-size:30px}#status{font-size:20px}#clock{font-size:44px}#unit{font-size:28px}#cam{font-size:18px}#cam.near{font-size:34px}}
-@media(prefers-reduced-motion:reduce){#fill{transition:none}}
+main{flex-direction:row}#stage{flex:1.5;margin-right:16px}#side{flex:1;min-width:284px;max-width:560px;display:flex;flex-direction:column}
+#head{position:static;display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}#clock{font-size:42px}#date{margin:0}
+#dial{position:absolute;top:0;left:0;width:47vh;height:47vh;max-width:300px;max-height:300px}#speed{font-size:20vh;font-size:min(20vh,122px)}
+#compass{display:block}#car{margin:30px 0 0 27%}#cam.near{font-size:20px}dl{margin-bottom:0}
+#nav{flex:1.1;height:auto;min-height:62px;max-height:130px;margin-bottom:10px}#tiles{flex:1.7;grid-template-columns:repeat(3,minmax(0,1fr));max-height:240px;margin-bottom:10px}.tile{min-height:46px;font-size:13px}
+#main{min-height:54px}#panel{left:auto;top:0;height:auto;width:52%;border-radius:20px 0 0 20px}}
+@media(orientation:landscape) and (min-height:500px){body{font-size:18px}#clock{font-size:66px}#date,#status,.tile{font-size:17px}#cam{font-size:16px}#cam.near{font-size:32px}#unit,#limit,#tape span{font-size:18px}dt{font-size:15px}dd{font-size:28px}dd small{font-size:15px}#map{font-size:28px}#nav>div button{font-size:20px}svg.i{width:32px;height:32px}#main{min-height:84px;font-size:29px}#reset{font-size:19px}#compass{height:54px}}
+@media(prefers-reduced-motion:reduce){#arc,#tint{transition:none}}
 </style></head><body>
-<img id="photo" alt="" hidden><canvas id="view" hidden></canvas><div id="shade" hidden></div><input id="file" type="file" accept="image/*" hidden>
+<div id="sky"></div><img id="photo" alt="" hidden><div id="shade" hidden></div><div id="tint"></div><canvas id="view" hidden></canvas><input id="file" type="file" accept="image/*" hidden>
 <main>
-<header><div id="status" role="status">จอดรถให้เรียบร้อย แล้วแตะเริ่มขับ</div><div id="right"><button id="open">แต่งรถ</button><div id="clock"></div></div></header>
-<div id="speedbox"><div id="speed">0</div><div id="unit">กม./ชม.</div></div><div id="car"></div><div id="cam"></div>
-<div id="scale" aria-hidden="true"><div id="track"><div id="fill"></div></div><div id="mark"></div><div id="ticks"></div></div>
-<dl>
-<div><dt>ระยะทาง</dt><dd><span id="dist">0.0</span> <small>กม.</small></dd></div>
-<div><dt>เวลาเดินทาง</dt><dd id="time">0:00:00</dd></div>
-<div><dt>เฉลี่ยขณะรถวิ่ง</dt><dd><span id="avg">0</span> <small>กม./ชม.</small></dd></div>
-<div><dt>สูงสุด</dt><dd><span id="max">0</span> <small>กม./ชม.</small></dd></div>
-</dl>
-<div id="limits"><button id="less" aria-label="ลดความเร็วที่เตือน">−</button><output>เตือนเกิน<b id="limit"></b></output><button id="more" aria-label="เพิ่มความเร็วที่เตือน">+</button><button id="sound"></button></div>
-<div id="go"><button id="main">เริ่มขับ</button><button id="pin" hidden></button><button id="reset" hidden>ล้างทริป</button></div>
+<div id="stage">
+<div id="dial"><svg viewBox="0 0 200 200" aria-hidden="true"><path id="rail" stroke-width="9" d="M36.4 163.600A90 90 0 1 1 163.6 163.6"/><path id="arc" stroke-width="9" d="M36.4 163.600A90 90 0 1 1 163.6 163.6"/><path id="mark" d="M100 3v18"/></svg>
+<div id="num"><div id="speed">0</div><div id="unit">กม./ชม.</div></div><button id="limit" aria-label="เปลี่ยนความเร็วที่เตือน"></button></div>
+<div id="compass" aria-hidden="true"><div id="tape"></div></div>
+<div id="car"></div>
+<div id="cam"></div><div id="status" role="status"></div>
+<dl><div><dt>ระยะทาง</dt><dd><span id="dist">0.0</span> <small>กม.</small></dd></div><div><dt>เวลา</dt><dd id="time">0:00:00</dd></div><div><dt>เฉลี่ย</dt><dd id="avg">0</dd></div><div><dt>สูงสุด</dt><dd id="max">0</dd></div></dl>
+</div>
+<div id="side">
+<div id="head"><div id="clock"></div><div id="date"></div></div>
+<div id="nav"><button id="map"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.4 7-11.5A7 7 0 0 0 5 9.500C5 14.6 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>แผนที่</button><div><button id="home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>บ้าน</button><button id="work"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg>ที่ทำงาน</button></div></div>
+<div id="tiles">
+<button class="tile" id="yt"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#f03" stroke="none"/><path d="M10 8.700v6.600l5.6-3.300z" fill="#fff" stroke="none"/></svg><span>YouTube</span></button>
+<button class="tile" id="music"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f03" stroke="none"/><circle cx="12" cy="12" r="6" stroke="#fff" stroke-width="1.3"/><path d="M10.4 9.300v5.400L15 12z" fill="#fff" stroke="none"/></svg><span>YT Music</span></button>
+<button class="tile" id="extra"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>แอพอื่น</span></button>
+<button class="tile" id="sound"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.5 9.500z"/><path id="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span id="soundText"></span></button>
+<button class="tile" id="pin"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.500h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg><span id="pinText"></span></button>
+<button class="tile" id="open"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>แต่งรถ</span></button>
+</div>
+<div id="go"><button id="main"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12L21 3l-7 18-3-7z"/></svg><span id="mainText"></span></button><button id="reset" hidden>ล้างทริป</button></div>
+</div>
 </main>
-<section id="panel" aria-label="แต่งรถ" hidden><div id="opts"></div><button id="done">เสร็จแล้ว</button></section>
+<section id="panel" aria-label="แต่งรถและตั้งค่า" hidden><div id="opts"></div><button id="done">เสร็จแล้ว</button></section><section id="apps" aria-label="แอพทั้งหมด" hidden><header>แอพทั้งหมด<button id="closeApps">ปิด</button></header><div id="grid"></div><div class="row" id="addRow"><label for="appName">เพิ่มเอง</label><input id="appName" type="text" placeholder="ชื่อแอพ"><input id="appLink" type="text" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="ลิงก์ เช่น joox:// หรือ www.example.com"><button id="addApp">เพิ่ม</button></div></section><div id="toast" role="alert" hidden></div>
 <script src="three.min.js"></script><script src="car.js"></script>
 <script src="trip.js"></script>
 <script>
@@ -79,11 +101,23 @@ const $ = id => document.getElementById(id), TOP = 160, STALE = 5000;
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k)) } } catch { return d } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
 const prefs = load('prefs', { limit: 90, sound: true });
-const look3d = load('look', { body: 'sedan', color: '#f3f4f5', roof: 'body', wheels: 'silver', height: 'normal', spoiler: 'on', scene: 'model' });
+const look3d = load('look', { body: 'sedan', color: '#f3f4f5', roof: 'body', wheels: 'silver', height: 'normal', spoiler: 'on', scene: 'space' });
+if (look3d.scene === 'model') look3d.scene = 'space';
+const places = load('places', { app: 'google', home: '', work: '', mine: [] });
 const PAINTS = [['#f3f4f5', 'ขาว'], ['#101113', 'ดำ'], ['#8f969c', 'เทาเงิน'], ['#4b5157', 'เทาเข้ม'], ['#b3121d', 'แดง'], ['#1450a8', 'น้ำเงิน'], ['#e8b400', 'เหลือง']];
 const CHOICES = [['body', 'ตัวถัง', [['sedan', 'ซีดาน RS'], ['hatch', 'แฮทช์แบ็ก']]], ['roof', 'หลังคา', [['body', 'สีเดียวกับรถ'], ['black', 'ดำ']]],
   ['wheels', 'ล้อ', [['silver', 'เงิน'], ['black', 'ดำ']]], ['height', 'ความสูง', [['normal', 'เดิม'], ['low', 'โหลดเตี้ย']]],
-  ['spoiler', 'สปอยเลอร์', [['off', 'ไม่ใส่'], ['on', 'ใส่']]], ['scene', 'ฉาก', [['model', 'โมเดลรถ'], ['photo', 'รูปของฉัน']]]];
+  ['spoiler', 'สปอยเลอร์', [['off', 'ไม่ใส่'], ['on', 'ใส่']]], ['scene', 'ฉาก', [['space', 'อวกาศ'], ['dusk', 'พลบค่ำ'], ['photo', 'รูปของฉัน']]]];
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// [name, iPhone app link, web link, tile colour, may be opened while moving]
+const APPS = { yt: ['YouTube', 'youtube://', 'https://www.youtube.com/', '#f03'], music: ['YT Music', 'youtubemusic://', 'https://music.youtube.com/', '#c4002b', 1],
+  spotify: ['Spotify', 'spotify://', 'https://open.spotify.com/', '#14833b', 1], apple: ['Apple Music', 'music://', 'https://music.apple.com/', '#e0274a', 1],
+  gmaps: ['Google Maps', 'comgooglemaps://', 'https://www.google.com/maps/', '#1a73e8', 1], waze: ['Waze', 'waze://', 'https://www.waze.com/ul', '#0a7ea4', 1],
+  line: ['LINE', 'line://', 'https://line.me/', '#06a94d'], fb: ['Facebook', 'fb://', 'https://www.facebook.com/', '#1464d2'], messenger: ['Messenger', 'fb-messenger://', 'https://www.messenger.com/', '#8a3df0'],
+  tiktok: ['TikTok', 'snssdk1233://', 'https://www.tiktok.com/', '#222'], ig: ['Instagram', 'instagram://', 'https://www.instagram.com/', '#c2307a'], netflix: ['Netflix', 'nflx://', 'https://www.netflix.com/', '#8f0a12'], grab: ['Grab', 'grab://', 'https://www.grab.com/th/', '#07873a'] };
+const MAPS = { google: ['Google Maps', q => q ? `comgooglemaps://?daddr=${q}&directionsmode=driving` : 'comgooglemaps://', q => q ? `https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=driving&dir_action=navigate` : 'https://www.google.com/maps/'],
+  apple: ['Apple Maps', q => q ? `maps://?daddr=${q}&dirflg=d` : 'maps://', q => 'https://maps.apple.com/' + (q ? `?daddr=${q}&dirflg=d` : '')],
+  waze: ['Waze', q => q ? `waze://?q=${q}&navigate=yes` : 'waze://', q => 'https://www.waze.com/ul' + (q ? `?q=${q}&navigate=yes` : '')] };
 let car = null, slowing = false;
 try { car = createCar(document.getElementById('view')) } catch (e) { console.warn('3D unavailable', e) }
 let trip = load('trip', newTrip());
@@ -125,7 +159,7 @@ function look(fix) {
 
 const elapsed = () => trip.elapsed + (running ? Date.now() - startedAt : 0);
 const kmh = v => Math.round(v * 3.6);
-const store = () => save('trip', { ...trip, elapsed: elapsed() });
+const store = () => save('trip', { ...trip, elapsed: elapsed(), live: running ? Date.now() : 0 });
 
 function beep(pitch, times) {
   if (!prefs.sound || !audio) return;
@@ -176,6 +210,7 @@ function showPhoto() {
   if (on) $('photo').src = photo;
   $('photo').hidden = $('shade').hidden = !on;
   document.body.classList.toggle('photo', on);
+  $('sky').style.backgroundImage = `url(scene-${look3d.scene === 'dusk' ? 'dusk' : 'space'}.jpg)`;
   if (car) { car.style(look3d); car.show(!on) }
 }
 
@@ -185,7 +220,11 @@ function drawPanel() {
   const pressed = (k, v) => `data-k="${k}" data-v="${v}" aria-pressed="${look3d[k] === v}"`;
   const rows = CHOICES.map(([k, name, list]) => `<div class="row"><span>${name}</span>${list.map(([v, t]) => `<button ${pressed(k, v)}>${t}</button>`).join('')}</div>`);
   rows.splice(1, 0, `<div class="row"><span>สีรถ</span>${PAINTS.map(([v, t]) => `<button class="dot" style="background:${v}" aria-label="${t}" ${pressed('color', v)}></button>`).join('')}<input id="hue" type="color" aria-label="เลือกสีเอง"></div>`);
-  $('opts').innerHTML = (car ? '' : '<p>เครื่องนี้แสดงโมเดล 3 มิติไม่ได้ ใช้รูปแทนได้</p>') + rows.join('') + '<p class="credit">โมเดล Honda City RS โดย 3DHA (Sketchfab) CC BY 4.0 ดัดแปลงแล้ว</p>';
+  const pick = (id, now, list) => `<select id="${id}">${list.map(([v, t]) => `<option value="${v}"${v === now ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  rows.push(`<div class="row"><label for="mapApp">แอพนำทาง</label>${pick('mapApp', places.app, Object.keys(MAPS).filter(k => ios || k !== 'apple').map(k => [k, MAPS[k][0]]))}</div>`,
+    `<div class="row"><label for="homeAt">บ้าน</label><input id="homeAt" type="text" placeholder="ที่อยู่หรือชื่อสถานที่"></div>`, `<div class="row"><label for="workAt">ที่ทำงาน</label><input id="workAt" type="text" placeholder="ที่อยู่หรือชื่อสถานที่"></div>`);
+  $('opts').innerHTML = (car ? '' : '<p>เครื่องนี้แสดงโมเดล 3 มิติไม่ได้ ใช้รูปแทนได้</p>') + rows.join('') + '<p class="credit">โมเดล Honda City RS โดย 3DHA (Sketchfab) CC BY 4.0 ดัดแปลงแล้ว ที่อยู่บ้านและที่ทำงานเก็บในเครื่องนี้เท่านั้น</p>';
+  $('homeAt').value = places.home; $('workAt').value = places.work;
   $('hue').value = /^#[0-9a-f]{6}$/i.test(look3d.color) ? look3d.color : '#f3f4f5';
 }
 
@@ -204,6 +243,9 @@ function setPhoto(file) {
   img.src = url;
 }
 
+const ARC = $('arc').getTotalLength(); $('arc').style.strokeDasharray = ARC;
+const dirs = ['น', 'ตอ.น', 'ตอ.', 'ตอ.ต', 'ต', 'ตต.ต', 'ตต.', 'ตต.น'];
+$('tape').innerHTML = Array.from({ length: 24 }, (_, i) => `<span class="${i % 8 ? '' : 'n'}" style="left:${i * 45 * 1.6}px">${dirs[i % 8]}</span>`).join('');
 function draw() {
   const now = Date.now(), age = now - seenAt;
   // Phones send fewer fixes when parked, so silence only means a lost signal if the car was moving.
@@ -214,28 +256,34 @@ function draw() {
   if (over && !wasOver) beep(880, 2);
   document.body.classList.toggle('over', over);
   $('speed').textContent = lost ? '--' : v;
-  $('fill').style.transform = `scaleX(${Math.min(1, v / TOP)})`;
-  $('mark').style.left = prefs.limit / TOP * 100 + '%';
+  const len = ARC * Math.min(1, v / TOP);
+  $('arc').style.strokeDashoffset = ARC - len; $('arc').style.opacity = v ? 1 : 0;
+  $('mark').setAttribute('transform', `rotate(${prefs.limit / TOP * 270 - 135} 100 100)`);
+  document.body.classList.toggle('run', running);
+  $('compass').style.visibility = running && heading !== null ? 'visible' : 'hidden';
+  if (heading !== null) $('tape').style.transform = `translateX(${-(heading + 360) * 1.6}px)`;
   $('cam').className = cam ? 'near' : '';
   $('cam').textContent = cam
     ? `${{ speed: 'กล้องความเร็ว', light: 'กล้องไฟแดง', own: 'กล้องที่ปักไว้' }[cam.kind]} ${Math.max(10, Math.round(cam.d / 10) * 10)} ม.${cam.limit ? ` จำกัด ${cam.limit}` : ''}`
     : running ? '' : cams.list.length ? `มีพิกัดกล้อง ${(cams.list.length + own.list.length).toLocaleString()} จุด ข้อมูล © OpenStreetMap contributors`
     : 'ยังไม่มีข้อมูลกล้อง ต่อเน็ตแล้วเปิดแอพใหม่';
-  $('pin').hidden = !running; $('pin').textContent = now - pinnedAt < 8000 ? 'เลิกปัก' : 'ปักกล้อง'; $('pin').disabled = lost;
+  $('pinText').textContent = now - pinnedAt < 8000 ? 'เลิกปัก' : 'ปักกล้อง'; $('pin').disabled = lost || !running;
   $('dist').textContent = (trip.distance / 1000).toFixed(1);
   const t = Math.floor(elapsed() / 1000), two = n => String(n).padStart(2, '0');
   $('time').textContent = `${Math.floor(t / 3600)}:${two(Math.floor(t / 60) % 60)}:${two(t % 60)}`;
   $('avg').textContent = trip.moving ? kmh(trip.distance / (trip.moving / 1000)) : 0;
   $('max').textContent = kmh(trip.max);
   const d = new Date(); $('clock').textContent = `${two(d.getHours())}:${two(d.getMinutes())}`;
-  $('limit').textContent = prefs.limit;
-  $('sound').textContent = prefs.sound ? 'เสียงเปิด' : 'เสียงปิด';
-  $('main').textContent = running ? 'หยุดพัก' : elapsed() ? 'ขับต่อ' : 'เริ่มขับ';
-  $('open').hidden = running;
+  $('date').textContent = d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  $('limit').textContent = 'เตือนเกิน ' + prefs.limit;
+  $('waves').style.opacity = prefs.sound ? 1 : 0;
+  $('soundText').textContent = prefs.sound ? 'เสียงเปิด' : 'เสียงปิด';
+  $('mainText').textContent = running ? 'หยุดพัก' : elapsed() ? 'ขับต่อ' : 'ออกเดินทาง';
+  $('open').disabled = running;
   if (car) car.drive(lost || !running ? 0 : speed, running && !lost && slowing, running);
   $('reset').hidden = running || !elapsed();
   $('reset').textContent = now < resetArmed ? 'ยืนยันล้าง' : 'ล้างทริป';
-  const status = error || (!running ? (elapsed() ? 'หยุดพักอยู่' : 'จอดรถให้เรียบร้อย แล้วแตะเริ่มขับ')
+  const status = error || (!running ? (elapsed() ? 'หยุดพักอยู่' : 'พร้อมออกเดินทาง')
     : over ? 'เร็วเกินที่ตั้งไว้' : lost ? 'กำลังหาสัญญาณ GPS' : lockFailed ? 'จออาจดับเอง ให้ปิดล็อกอัตโนมัติ' : 'กำลังบันทึกทริป');
   if ($('status').textContent !== status) $('status').textContent = status;
 }
@@ -270,16 +318,72 @@ $('pin').onclick = () => {
   else if (last) { const c = [+last.lat.toFixed(5), +last.lon.toFixed(5), 0, 'own']; own.list.push(c); warned[c[0] + ',' + c[1]] = pinnedAt = Date.now() }
   save('own', own); draw();
 };
-const setLimit = by => { prefs.limit = Math.min(150, Math.max(30, prefs.limit + by)); save('prefs', prefs); draw() };
-$('less').onclick = () => setLimit(-10);
-$('more').onclick = () => setLimit(10);
+$('limit').onclick = () => { // 60, 80, 90, 100, 110, 120 and round again
+  const steps = [60, 80, 90, 100, 110, 120]; prefs.limit = steps.find(n => n > prefs.limit) || 60; save('prefs', prefs); draw();
+};
+let hush = 0;
+function toast(text) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(hush); hush = setTimeout(() => { $('toast').hidden = true }, 3500) }
+
+function launch(name, app, web) {
+  if (running) store();
+  if (!ios) { if (inApp) location.href = web; else window.open(web, '_blank'); return }
+  location.href = app; // opens the installed app; without it, fall back to the website
+  setTimeout(() => { if (!document.hidden) toast(`ถ้า ${name} ไม่เปิด แปลว่ายังไม่ได้ติดตั้งแอพนี้`) }, 2000);
+}
+function navigate(key) {
+  if (key && !places[key]) {
+    if (running) return toast('ยังไม่ได้ใส่ที่อยู่ จอดแล้วใส่ในหน้าแต่งรถ');
+    $('open').onclick(); $(key + 'At').scrollIntoView({ block: 'center' }); $(key + 'At').focus(); return;
+  }
+  const m = MAPS[places.app] || MAPS.google, q = key ? encodeURIComponent(places[key]) : '';
+  launch(m[0], m[1](q), m[2](q));
+}
+$('map').onclick = () => navigate(''); $('home').onclick = () => navigate('home'); $('work').onclick = () => navigate('work');
+const moving = () => running && speed > 1.5;
+const parkFirst = name => toast(`${name} เปิดได้ตอนจอดรถ ระหว่างขับใช้เพลงและแผนที่ได้`);
+function openApp(a) { if (moving() && !a[4]) parkFirst(a[0]); else launch(a[0], a[1], a[2]) }
+$('yt').onclick = () => openApp(APPS.yt);
+$('music').onclick = () => openApp(APPS.music);
+
+let installed = null; // the Android app can list what is on the device; an iPhone page cannot
+function drawApps() {
+  if (inApp && window.Device && !installed) try { installed = JSON.parse(Device.apps()) } catch (e) { console.warn(e) }
+  const tile = (name, face, remove) => {
+    const b = document.createElement('button'), t = document.createElement('span'); b.className = 'tile'; t.textContent = name; b.append(face, t);
+    if (remove) b.dataset.mine = remove; $('grid').append(b); return b;
+  };
+  const letter = (name, colour) => { const f = document.createElement('b'); f.textContent = name.slice(0, 1).toUpperCase(); f.style.background = colour; return f };
+  $('grid').textContent = '';
+  if (installed) for (const a of installed) {
+    const f = new Image(); f.alt = ''; f.src = 'data:image/png;base64,' + a.icon;
+    tile(a.name, f).onclick = () => { if (moving()) return parkFirst(a.name); store(); Device.open(a.id) };
+  } else for (const a of Object.values(APPS)) tile(a[0], letter(a[0], a[3])).onclick = () => openApp(a);
+  places.mine.forEach((m, i) => {
+    tile(m.name, letter(m.name, '#4a3f6b')).onclick = () => openApp([m.name, m.link, m.link]);
+    const x = tile('ลบ ' + m.name, letter('×', '#33294f')); x.onclick = () => { places.mine.splice(i, 1); save('places', places); drawApps() };
+  });
+}
+$('extra').onclick = () => { drawApps(); $('apps').hidden = false };
+$('closeApps').onclick = () => { $('apps').hidden = true };
+$('addApp').onclick = () => {
+  const name = $('appName').value.trim(); let link = $('appLink').value.trim();
+  if (!name || !link) return toast('ใส่ชื่อและลิงก์ก่อน');
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(link)) link = 'https://' + link;
+  if (/^(javascript|data|blob|file):/i.test(link)) return toast('ลิงก์นี้ใช้ไม่ได้');
+  places.mine.push({ name, link }); save('places', places); $('appName').value = $('appLink').value = ''; drawApps();
+};
+$('opts').onchange = e => {
+  const k = { mapApp: 'app', homeAt: 'home', workAt: 'work' }[e.target.id];
+  if (k) { places[k] = e.target.value.trim(); save('places', places) }
+};
 $('sound').onclick = () => { prefs.sound = !prefs.sound; save('prefs', prefs); draw() };
-$('ticks').innerHTML = [0, 40, 80, 120, 160].map(n => `<span style="left:${n / TOP * 100}%">${n}</span>`).join('');
 document.addEventListener('visibilitychange', () => { if (running) store(); if (audio) audio.resume(); keepAwake(); showPhoto() });
 addEventListener('pagehide', () => { if (running) store() });
 setInterval(draw, 500);
 setInterval(() => { if (running) store() }, 5000);
 showPhoto(); draw(); loadCameras();
+addEventListener('pointerdown', () => { if (running && !audio) try { audio = new (window.AudioContext || window.webkitAudioContext)() } catch {} });
+if (trip.live && Date.now() - trip.live < 18e5) start(); // the phone closed the page while another app was open
 if (!inApp && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script></body></html>

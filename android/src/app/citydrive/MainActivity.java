@@ -5,11 +5,22 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.*;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /** Shows the bundled page full screen and gives it GPS and a photo picker. */
 public class MainActivity extends Activity {
@@ -33,11 +44,20 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setUserAgentString(s.getUserAgentString() + " CityDriveApp");
         web.setWebViewClient(new WebViewClient() {
+            // Maps, YouTube and the like open in their own apps
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                Uri to = Uri.parse(url);
+                if (HOST.equals(to.getHost())) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, to));
+                } catch (ActivityNotFoundException | SecurityException e) { /* nothing here can open it */ }
+                return true;
+            }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 String name = r.getUrl().getLastPathSegment();
                 if (name == null || !HOST.equals(r.getUrl().getHost())) return null;
                 String type = name.endsWith(".html") ? "text/html" : name.endsWith(".js") ? "text/javascript"
-                        : name.endsWith(".png") ? "image/png" : "application/json";
+                        : name.endsWith(".jpg") ? "image/jpeg" : name.endsWith(".png") ? "image/png" : "application/json";
                 try {
                     return new WebResourceResponse(type, "utf-8", getAssets().open(name));
                 } catch (IOException e) {
@@ -65,7 +85,34 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        web.addJavascriptInterface(new Device(), "Device"); // only the bundled page ever loads here
         web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    /** Lets the page show and open the apps on this device. */
+    private class Device {
+        @JavascriptInterface public String apps() {
+            PackageManager pm = getPackageManager();
+            JSONArray out = new JSONArray();
+            List<ResolveInfo> found = pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
+            Collections.sort(found, new ResolveInfo.DisplayNameComparator(pm));
+            for (ResolveInfo r : found) try {
+                if (getPackageName().equals(r.activityInfo.packageName)) continue;
+                Bitmap b = Bitmap.createBitmap(84, 84, Bitmap.Config.ARGB_8888);
+                Drawable d = r.loadIcon(pm);
+                d.setBounds(0, 0, 84, 84);
+                d.draw(new Canvas(b));
+                ByteArrayOutputStream png = new ByteArrayOutputStream();
+                b.compress(Bitmap.CompressFormat.PNG, 100, png);
+                out.put(new JSONObject().put("id", r.activityInfo.packageName).put("name", r.loadLabel(pm).toString())
+                        .put("icon", Base64.encodeToString(png.toByteArray(), Base64.NO_WRAP)));
+            } catch (JSONException e) { /* leave this app out */ }
+            return out.toString();
+        }
+        @JavascriptInterface public void open(String id) {
+            Intent i = getPackageManager().getLaunchIntentForPackage(id);
+            if (i != null) startActivity(i);
+        }
     }
 
     private boolean hasLocation() {

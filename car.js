@@ -165,34 +165,62 @@ if (z > .7 && (distance(x, -.02 - .0) < .085 || distance(x, -.92) < .085) && abs
       if (p.at) { m.position.set(p.at[0], p.at[1], p.at[2]); real.add(m); realWheels.push(m) } else realUp.add(m);
       if (p.name === 'spoiler') realSpoiler = m;
     }
-    if (styled) api.style(styled);
+    reflect(); if (styled) api.style(styled);
   }).catch(e => console.warn('Detailed car unavailable', e));
+
+  // Turntable for the parked car: glossy disc with a lit rim and the car mirrored in it
+  const stand = new T.Group(), twins = []; scene.add(stand); let mirrored = null, twinTail = null, twinSpoiler = null;
+  const DISC = 2.75, disc = new T.Mesh(new T.CircleGeometry(DISC, 96).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: linear(0x0d0a18), transparent: true, opacity: .8, depthWrite: false }));
+  const hole = new T.Mesh(disc.geometry, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilZPass: T.ReplaceStencilOp }));
+  hole.renderOrder = -3; disc.renderOrder = 0; disc.position.y = -.002; stand.add(hole, disc);
+  add(new T.CylinderGeometry(DISC, DISC * .985, .11, 96, 1, true), std(0x1d1828, .8, .3), 0, -.06, 0, stand);
+  const light = c => new T.MeshBasicMaterial({ color: new T.Color(c), toneMapped: false });
+  add(new T.TorusGeometry(DISC, .016, 8, 128).rotateX(Math.PI / 2), light(0xff2a3f), 0, 0, 0, stand);
+  const halo = document.createElement('canvas'); halo.width = halo.height = 256;
+  const h2 = halo.getContext('2d'), ring = h2.createRadialGradient(128, 128, 0, 128, 128, 128);
+  [[0, 0], [.55, 0], [.735, .75], [.80, .28], [1, 0]].forEach(([p, a]) => ring.addColorStop(p, `rgba(255,30,60,${a})`)); h2.fillStyle = ring; h2.fillRect(0, 0, 256, 256);
+  const glowRing = add(new T.PlaneGeometry(DISC * 2.7, DISC * 2.7).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(halo), transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), 0, .003, 0, stand);
+  glowRing.renderOrder = 1;
+  function reflect() {
+    const copies = new Map(), twin = m => {
+      if (!copies.has(m)) { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.color = m.color; c.stencilWrite = true; c.stencilRef = 1; c.stencilFunc = T.EqualStencilFunc; copies.set(m, c) }
+      return copies.get(m);
+    };
+    mirrored = new T.Group(); mirrored.scale.y = -1;
+    const upperTwin = new T.Group(); mirrored.add(upperTwin); mirrored.upper = upperTwin;
+    for (const [from, to] of [[realUp, upperTwin], [real, mirrored]]) for (const o of from.children) if (o.isMesh) {
+      const c = new T.Mesh(o.geometry, twin(o.material)); c.position.copy(o.position); c.renderOrder = -2; to.add(c);
+      if (o === realSpoiler) twinSpoiler = c; if (o.material === tailLamp) twinTail = c.material;
+    }
+    stand.add(mirrored);
+  }
 
   // Ground: soft shadow and lane marks that slide past
   const blob = document.createElement('canvas'); blob.width = blob.height = 128;
   const g2 = blob.getContext('2d'), grad = g2.createRadialGradient(64, 64, 18, 64, 64, 64);
   grad.addColorStop(0, 'rgba(0,0,0,.9)'); grad.addColorStop(.6, 'rgba(0,0,0,.6)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
   g2.fillStyle = grad; g2.fillRect(0, 0, 128, 128);
-  add(new T.PlaneGeometry(5.6, 2.7).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(blob), transparent: true, depthWrite: false }), 0, .004, 0, scene);
+  const shadow = add(new T.PlaneGeometry(5.6, 2.7).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(blob), transparent: true, depthWrite: false }), 0, .004, 0, scene); shadow.renderOrder = 2;
   const marks = [], GAP = 6, COUNT = 12;
   for (let i = 0; i < COUNT; i++) for (const z of [-1.75, 1.75])
     marks.push(add(new T.PlaneGeometry(2.6, .11).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }), i * GAP, .002, z, scene));
 
-  let shape = '', speed = 0, target = 0, brake = 0, braking = false, road = 0, yaw = .5, turn = 0, idle = true, area = null, raf = 0, then = 0, dirty = 2, on = false;
-  const DIST = 9;
+  let shape = '', speed = 0, target = 0, brake = 0, braking = false, road = 0, yaw = 2.52, turn = 0, tilt = .17, rest = 0, idle = true, area = null, raf = 0, then = 0, dirty = 2, on = false;
+  const DIST = 9, still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   function layout(rect) { area = rect; dirty = 2; kick() }
   function render() {
     const W = innerWidth, H = innerHeight, k = Math.min(1.75, devicePixelRatio || 1);
     if (canvas.width !== Math.floor(W * k) || canvas.height !== Math.floor(H * k)) { renderer.setPixelRatio(k); renderer.setSize(W, H, false) }
     if (!area || !area.width) return;
-    const yawNow = yaw + turn, si = Math.abs(Math.sin(yawNow)), co = Math.abs(Math.cos(yawNow)), wide = .93 * (4.4 * si + 1.95 * co), tall = .98 * (1.45 + .3 * (4.4 * co + 1.8 * si));
+    const yawNow = yaw + turn, si = Math.abs(Math.sin(yawNow)), co = Math.abs(Math.cos(yawNow)), wide = idle ? 6.1 : 1.12 * (4.4 * si + 1.95 * co), tall = idle ? 2.75 : 1.08 * (1.45 + .3 * (4.4 * co + 1.8 * si));
     const focal = Math.min(area.width / wide, area.height / tall) * DIST;
     camera.fov = 2 * Math.atan(H / 2 / focal) * 180 / Math.PI; camera.aspect = W / H;
-    camera.position.set(-Math.cos(yawNow) * DIST * .955, .62 + DIST * .29, Math.sin(yawNow) * DIST * .955); camera.lookAt(0, .62, 0);
+    camera.position.set(-Math.cos(yawNow) * DIST * .97, .62 + DIST * tilt, Math.sin(yawNow) * DIST * .97); camera.lookAt(0, .55, 0);
     camera.setViewOffset(W, H, W / 2 - area.left - area.width / 2, H / 2 - area.top - area.height / 2, W, H);
-    marks.forEach((m, i) => { const x = ((Math.floor(i / 2) * GAP - road) % (COUNT * GAP) + COUNT * GAP) % (COUNT * GAP) - 9; m.position.x = x; m.material.opacity = .45 * Math.max(0, 1 - Math.abs(x) / 20) * Math.max(0, Math.min(1, (x + 5) / 4)) });
+    marks.forEach((m, i) => { const x = ((Math.floor(i / 2) * GAP - road) % (COUNT * GAP) + COUNT * GAP) % (COUNT * GAP) - 9; m.position.x = x; m.visible = !idle; m.material.opacity = .6 * Math.max(0, 1 - Math.abs(x) / 20) * Math.max(0, Math.min(1, (x + 5) / 4)) });
     for (const w of wheels) w.rotation.z = -road / WHEEL;
     for (const w of realWheels) w.rotation.z = -road / .305;
+    stand.visible = idle; shadow.material.opacity = idle ? .55 : 1; if (mirrored) mirrored.visible = real.visible; if (twinTail) twinTail.emissiveIntensity = .16;
     u.uBrake.value = brake; tailLamp.emissiveIntensity = .16 + .75 * brake; headLamp.emissiveIntensity = .7;
     renderer.render(scene, camera);
   }
@@ -202,12 +230,14 @@ if (z > .7 && (distance(x, -.02 - .0) < .085 || distance(x, -.92) < .085) && abs
     if (now - then < 30) return kick(); // about 30 pictures a second is enough and keeps the phone cooler
     const dt = Math.min(.1, (now - then) / 1000); then = now;
     speed += (target - speed) * Math.min(1, dt * 2.5); if (Math.abs(target - speed) < .02) speed = target;
-    const b = braking ? 1 : 0, settle = !idle && Math.abs(turn) > .001;
+    const b = braking ? 1 : 0, aim = idle ? 2.52 : .5, lean = idle ? .17 : .29, settle = Math.abs(aim - yaw) > .002 || (!idle && Math.abs(turn) > .001);
     brake += (b - brake) * Math.min(1, dt * 12); if (Math.abs(b - brake) < .01) brake = b;
-    if (settle) turn *= Math.max(0, 1 - dt * 4);
+    yaw += (aim - yaw) * Math.min(1, dt * 3.5); tilt += (lean - tilt) * Math.min(1, dt * 3.5);
+    if (!idle) turn *= Math.max(0, 1 - dt * 4);
+    else if (!still && now > rest) turn += dt * .16; // slow showroom turn
     road = (road + speed * dt) % (COUNT * GAP * WHEEL * 2 * Math.PI * 100);
     render();
-    if (speed || brake !== b || settle || --dirty > 0) kick();
+    if (speed || brake !== b || settle || (idle && !still) || --dirty > 0) kick();
   }
   function kick() { if (!raf && on) raf = requestAnimationFrame(frame) }
   const api = {
@@ -217,6 +247,7 @@ if (z > .7 && (distance(x, -.02 - .0) < .085 || distance(x, -.92) < .085) && abs
       coat.color.copy(linear(s.color)); roof.value = s.roof === 'black' ? 1 : 0;
       rimPaint.color.copy(linear(s.wheels === 'black' ? 0x1b1d20 : 0xc9ced3)); realUp.position.y = s.height === 'low' ? -.05 : 0;
       if (realSpoiler) realSpoiler.visible = s.spoiler === 'on';
+      if (mirrored) { twinSpoiler.visible = realSpoiler.visible; mirrored.upper.position.y = realUp.position.y }
       if (s.body !== shape) setBody(shape = s.body);
       for (const m of skins.concat(mirrorPaint)) m.color.copy(linear(s.color));
       alloy.color.copy(linear(s.wheels === 'black' ? 0x17191b : 0xc9ced3)); alloy.metalness = s.wheels === 'black' ? .4 : .9;
@@ -227,8 +258,8 @@ if (z > .7 && (distance(x, -.02 - .0) < .085 || distance(x, -.92) < .085) && abs
       spoiler.position.set(hatch ? -1.66 : -2.13, hatch ? 1.425 : 1.115, 0); spoiler.rotation.z = hatch ? .1 : -.3; spoiler.scale.z = hatch ? 1.12 : 1.35;
       dirty = 2; kick();
     },
-    drive(v, isBraking, running) { target = v; braking = isBraking; idle = !running; kick() },
-    spin(d) { if (idle) { turn += d; dirty = 2; kick() } },
+    drive(v, isBraking, running) { target = v; braking = isBraking; if (idle === running) { turn = Math.atan2(Math.sin(turn), Math.cos(turn)); dirty = 2 } idle = !running; kick() },
+    spin(d) { if (idle) { turn += d; rest = performance.now() + 5000; dirty = 2; kick() } },
     show(v) { on = v; canvas.hidden = !v; dirty = 2; if (v) kick() }
   };
   return api;
