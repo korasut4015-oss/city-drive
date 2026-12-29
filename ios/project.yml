@@ -35,3 +35,13 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UIAppFonts: [Pattaya-Regular.ttf, BaiJamjuree-Medium.ttf, BaiJamjuree-Bold.ttf]
         NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+  CityDriveUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: CityDrive }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: io.github.korasut4015-oss.citydrive.uitests, GENERATE_INFOPLIST_FILE: "YES" } }
+schemes:
+  CityDrive:
+    build: { targets: { CityDrive: all, CityDriveUITests: [test] } }
+    test: { targets: [CityDriveUITests] }

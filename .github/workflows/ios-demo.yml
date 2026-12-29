@@ -1,0 +1,48 @@
+name: iPhone pictures
+on:
+  push: { branches: [claude/iphone-demo] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  pictures:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: which xcodegen || brew install xcodegen
+      - run: xcodegen generate --spec ios/project.yml
+      - name: Start an iPhone
+        run: |
+          xcrun simctl list devices available | grep -A14 -- '-- iOS'
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x['udid'] for k in sorted(d,reverse=True) if 'iOS' in k for x in d[k] if x['name']=='iPhone 17'];print(l[0])")
+          echo "ID=$ID" >> "$GITHUB_ENV"; mkdir -p shots
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1
+          xcrun simctl spawn "$ID" defaults write "Apple Global Domain" AppleLanguages -array th
+          open -a Simulator; sleep 8
+      - name: Open the CarPlay window
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          osascript -e 'tell application "Simulator" to activate' -e 'delay 2' -e 'tell application "System Events" to tell process "Simulator" to click menu item "CarPlay" of menu 1 of menu item "External Displays" of menu "I/O" of menu bar 1'
+          sleep 6; xcrun simctl io "$ID" enumerate | head -80
+      - name: Drive and take pictures
+        timeout-minutes: 25
+        run: |
+          (for i in $(seq 1 90); do sleep 12; screencapture -x "shots/mac-$(printf %02d $i).png" || true; xcrun simctl io "$ID" screenshot --display=external "shots/car-$(printf %02d $i).png" >/dev/null 2>&1 || true; done) & W=$!
+          xcodebuild test -project ios/CityDrive.xcodeproj -scheme CityDrive -destination "id=$ID" -resultBundlePath out.xcresult CODE_SIGNING_ALLOWED=NO -quiet; R=$?
+          kill $W || true; exit $R
+      - name: Print the pictures
+        if: always()
+        run: |
+          xcrun xcresulttool export attachments --path out.xcresult --output-path att || true
+          python3 - <<'P'
+          import json,os,shutil
+          if os.path.exists('att/manifest.json'):
+              for t in json.load(open('att/manifest.json')):
+                  for a in t.get('attachments',[]): shutil.copy('att/'+a['exportedFileName'],'shots/ui-'+a['suggestedHumanReadableName'].split('_')[0]+'.png')
+          P
+          ls -l shots; cd shots; rm -f $(ls mac-*.png | sed '$d' | awk 'NR%3') 
+          for f in $(ls ui-*.png; ls car-*.png 2>/dev/null | tail -4; ls mac-*.png 2>/dev/null | tail -6); do
+            sips -s format jpeg -s formatOptions 75 -Z 1500 "$f" --out x.jpg >/dev/null 2>&1 || continue
+            echo "@@BEGIN $f"; base64 -b 4000 -i x.jpg; echo "@@END $f"
+          done
