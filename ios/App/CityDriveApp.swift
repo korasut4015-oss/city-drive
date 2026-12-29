@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 import WebKit
 
@@ -9,6 +10,16 @@ import WebKit
 struct Page: UIViewRepresentable {
     static let home = URL(string: "https://korasut4015-oss.github.io/city-drive/")!
 
+    /// The page takes its position from the app. Otherwise iOS would ask a second time, in the name of the website, at every start.
+    static let location = """
+    (() => { let ok = null, no = null, id = 0;
+      Object.defineProperty(navigator, 'geolocation', { value: {
+        watchPosition(a, b) { ok = a; no = b; return ++id }, clearWatch() { ok = no = null }, getCurrentPosition(a, b) { if (b) b({ code: 2 }) } } });
+      window.appFix = (latitude, longitude, accuracy, speed, heading, timestamp) => { if (ok) ok({ coords: { latitude, longitude, accuracy, speed, heading }, timestamp }) };
+      window.appNoFix = () => { if (no) no({ code: 1 }) };
+    })()
+    """
+
     func makeCoordinator() -> Coordinator { Coordinator() }
     func makeUIView(context: Context) -> WKWebView {
         let setup = WKWebViewConfiguration()
@@ -16,10 +27,12 @@ struct Page: UIViewRepresentable {
         setup.allowsInlineMediaPlayback = true
         setup.mediaTypesRequiringUserActionForPlayback = []
         setup.userContentController.add(context.coordinator, name: "drive")
+        setup.userContentController.addUserScript(WKUserScript(source: Self.location, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let web = WKWebView(frame: .zero, configuration: setup)
         web.navigationDelegate = context.coordinator; web.uiDelegate = context.coordinator
         web.scrollView.contentInsetAdjustmentBehavior = .never; web.scrollView.bounces = false
         web.isOpaque = false; web.backgroundColor = .black
+        context.coordinator.feed(web)
         web.load(URLRequest(url: Self.home))
         return web
     }
@@ -27,6 +40,14 @@ struct Page: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         private let drive = Drive()
+
+        func feed(_ web: WKWebView) {
+            drive.onFix = { [weak web] f in
+                let speed = f.speed >= 0 ? "\(f.speed)" : "null", course = f.course >= 0 ? "\(f.course)" : "null"
+                web?.evaluateJavaScript("window.appFix && appFix(\(f.coordinate.latitude), \(f.coordinate.longitude), \(f.horizontalAccuracy), \(speed), \(course), \(f.timestamp.timeIntervalSince1970 * 1000))")
+            }
+            drive.onDenied = { [weak web] in web?.evaluateJavaScript("window.appNoFix && appNoFix()") }
+        }
 
         func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
             guard m.frameInfo.isMainFrame, m.frameInfo.securityOrigin.host == Page.home.host, let body = m.body as? [String: Any] else { return }

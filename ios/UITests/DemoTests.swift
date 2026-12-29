@@ -33,8 +33,9 @@ final class DemoTests: XCTestCase {
         metresLeft = 900; drive(1, step: 0); app.launch()
         let go = app.webViews.buttons["ออกเดินทาง"]
         XCTAssertTrue(go.waitForExistence(timeout: 60)); Thread.sleep(forTimeInterval: 5)
-        go.tap(); Thread.sleep(forTimeInterval: 3); shoot("a-first-question"); allow(home)
-        Thread.sleep(forTimeInterval: 3); shoot("b-second-question"); note("second question", app); allow(app); allow(home)
+        go.tap(); Thread.sleep(forTimeInterval: 3); shoot("a-first-question"); note("first question", home); allow(home)
+        Thread.sleep(forTimeInterval: 3); shoot("b-answered"); note("answered", app)
+        XCTAssertEqual(app.alerts.count, 0, "iOS asked a second time")
         drive(6, step: 5); shoot("c-first-drive")
         XCTAssertTrue(app.webViews.buttons["หยุดพัก"].exists, "the trip did not start on first use")
     }
@@ -69,6 +70,8 @@ final class DemoTests: XCTestCase {
         drive(4, step: 1); shoot("8-lock-screen")
         for word in ["Allow", "อนุญาต"] where home.buttons[word].exists { home.buttons[word].tap(); break }
         drive(3, step: 1); shoot("9-card-allowed"); note("lock screen", home)
-        drive(75, step: 1) // time for the workflow to photograph the CarPlay window
+        let car = XCUIApplication(bundleIdentifier: "com.apple.CarPlayApp"); note("carplay", car)
+        car.coordinate(withNormalizedOffset: CGVector(dx: 0.065, dy: 0.89)).tap(); drive(20, step: 1) // time for the workflow to photograph the CarPlay window
+        car.swipeRight(); drive(20, step: 1); note("carplay later", car)
     }
 }

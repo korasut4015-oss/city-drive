@@ -49,13 +49,14 @@ jobs:
           xcrun xcresulttool export attachments --path out.xcresult --output-path att || true
           xcrun xcresulttool export attachments --path first.xcresult --output-path att2 || true
           python3 - <<'P'
-          import json,os,shutil
+          import json,os,re,shutil
           for D in ('att','att2'):
               for t in json.load(open(D+'/manifest.json')) if os.path.exists(D+'/manifest.json') else []:
                   for a in t.get('attachments',[]): 
                       f=D+'/'+a['exportedFileName']
+                      if a['exportedFileName'].endswith('.mp4'): continue
                       if a['suggestedHumanReadableName'].startswith('note'): print(open(f,errors='replace').read())
-                      else: shutil.copy(f,'shots/ui-'+a['suggestedHumanReadableName'].split('_')[0]+'.png')
+                      else: shutil.copy(f,'shots/ui-'+re.sub(r'[^\w-]+','-',a['suggestedHumanReadableName'].split('_')[0])+'.png')
           P
           ls -l shots; cd shots; rm -f $(ls mac-*.png | sed '$d' | awk 'NR%3') 
           for f in $(ls ui-*.png; md5 -r car-*.png 2>/dev/null | awk '!s[$1]++{print $2}' | tail -14; ls mac-*.png 2>/dev/null | tail -6); do

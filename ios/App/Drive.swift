@@ -10,6 +10,7 @@ import UIKit
     private var running = false, limit = 90, sound = "voice", car = "f3f4f5"
     private var cameras: [Spot] = [], events: [Spot] = [], checks: [Spot] = [], reportsURL: URL?
     private var lookout = Lookout(), card: Activity<DriveAttributes>?, shown: DriveAttributes.ContentState?, shownAt = Date.distantPast
+    var onFix: ((CLLocation) -> Void)?, onDenied: (() -> Void)?
     private var over = false, reload: Task<Void, Never>?
 
     override init() {
@@ -41,7 +42,7 @@ import UIKit
         UIApplication.shared.isIdleTimerDisabled = true
         if gps.authorizationStatus == .notDetermined { gps.requestWhenInUseAuthorization() }
         gps.allowsBackgroundLocationUpdates = true; gps.showsBackgroundLocationIndicator = true
-        gps.startUpdatingLocation()
+        gps.startUpdatingLocation(); checkAllowed()
         let state = DriveAttributes.ContentState(speed: 0, limit: limit)
         let paints = ["f3f4f5", "101113", "8f969c", "4b5157", "b3121d", "1450a8", "e8b400"]
         card = try? Activity.request(attributes: DriveAttributes(car: "car-" + (paints.contains(car) ? car : "f3f4f5")), content: .init(state: state, staleDate: .now + 30))
@@ -64,7 +65,9 @@ import UIKit
     }
 
     func locationManager(_ m: CLLocationManager, didUpdateLocations list: [CLLocation]) {
-        guard running, let fix = list.last, fix.horizontalAccuracy >= 0, fix.horizontalAccuracy <= 50, fix.timestamp.timeIntervalSinceNow > -5 else { return }
+        guard running, let fix = list.last, fix.horizontalAccuracy >= 0 else { return }
+        if UIApplication.shared.applicationState != .background { onFix?(fix) }
+        guard fix.horizontalAccuracy <= 50, fix.timestamp.timeIntervalSinceNow > -5 else { return }
         let speed = max(0, fix.speed), kmh = Int((speed * 3.6).rounded())
         let near = lookout.see(Point(fix.coordinate.latitude, fix.coordinate.longitude), speed: speed, course: fix.course >= 0 ? fix.course : nil, now: .now, cameras: cameras, live: checks + events)
         let top = near.map { $0.spot.limit > 0 ? min($0.spot.limit, limit) : limit } ?? limit, was = over
@@ -72,6 +75,8 @@ import UIKit
         if let text = near?.warn { say(text) } else if over && !was { say("เร็วเกินกำหนด") }
         show(.init(speed: kmh, limit: top, alert: near?.spot.name, kind: near?.spot.kind, metres: near.map { max(10, Int(($0.distance / 10).rounded()) * 10) }))
     }
+    func locationManagerDidChangeAuthorization(_ m: CLLocationManager) { if running { checkAllowed() } }
+    private func checkAllowed() { if [.denied, .restricted].contains(gps.authorizationStatus) { onDenied?() } }
     func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {}
 
     private func show(_ state: DriveAttributes.ContentState) {
