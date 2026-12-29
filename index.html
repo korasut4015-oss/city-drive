@@ -55,6 +55,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);font-size:14px;line-height:1.2;overflow:hidden}.tile span{margin-top:4px;white-space:nowrap}
 .tile:disabled{opacity:.38}.tile b,.tile img{width:28px;height:28px;border-radius:8px}.tile b{display:flex;align-items:center;justify-content:center;font-size:15px}
 body.run #open,body.run #setup,body:not(.run) #pin,body:not(.run) #sound,body.run .calm,body:not(.run) .move{display:none}
+body:not(.run) #report,body:not(.share) #report{display:none}#report{flex:2;margin-left:10px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:#ffd21f;color:#171200;font-weight:700;font-size:19px;line-height:1.2}#report svg{margin-right:8px}#report.wait{background:#ff9d2e}#report:disabled{opacity:.45}
 body.fresh dl,body.fresh #status:not(.warn){display:none}body.run #tiles{grid-template-columns:repeat(4,minmax(0,1fr))}body.run .tile{min-height:70px}
 body:not(.run) #dial{width:128px;height:128px}body:not(.run) #speed{font-size:46px}body:not(.run) #limit{min-height:36px;font-size:13px;padding:0 10px}body:not(.run) #unit{font-size:12px}
 body:not(.run) #car{margin-top:-40px}body.run #car{margin:-84px 0 0 14%}
@@ -76,7 +77,7 @@ main{flex-direction:row}#stage{flex:1.5;margin-right:16px}#side{flex:1;min-width
 #compass{display:block}#car{margin:30px 0 0 27%}body:not(.run) #dial{width:36vh;height:36vh;max-width:220px;max-height:220px}body:not(.run) #speed{font-size:14vh}body:not(.run) #car{margin:6px 0 0 14%}body.run #car{margin:30px 0 0 27%}body.run #tiles{grid-template-columns:repeat(2,minmax(0,1fr))}body.run .tile{font-size:16px;min-height:46px}#cam.near{font-size:20px}dl{margin-bottom:0}
 #nav{flex:1.35;height:auto;min-height:84px;max-height:190px;margin-bottom:8px}#nav .chip{width:28px;height:28px;margin-right:8px}#nav .chip svg{width:17px;height:17px}#nav strong{font-size:15px}#nav small{font-size:11px}#home{margin-bottom:6px}#tiles{flex:1.7;max-height:240px;margin-bottom:10px}.tile{min-height:46px;font-size:14px}
 #main{min-height:54px}#panel{left:auto;top:0;height:auto;width:52%;border-radius:20px 0 0 20px}}
-@media(orientation:landscape) and (min-height:500px){body{font-size:18px}#clock{font-size:66px}#date,#status,.tile,body.run .tile{font-size:18px}.tile b,.tile img{width:38px;height:38px;font-size:20px}#cam{font-size:16px}#cam.near{font-size:32px}#unit,#limit,#tape span{font-size:18px}dt{font-size:15px}dd{font-size:28px}dd small{font-size:15px}#map strong{font-size:28px}#nav strong{font-size:21px}#nav small{font-size:15px}#nav .chip{width:48px;height:48px;margin-right:12px}#nav .chip svg{width:28px;height:28px}svg.i{width:32px;height:32px}#main{min-height:84px;font-size:29px}#reset{font-size:19px}#compass{height:54px}}
+@media(orientation:landscape) and (min-height:500px){body{font-size:18px}#clock{font-size:66px}#date,#status,.tile,body.run .tile{font-size:18px}.tile b,.tile img{width:38px;height:38px;font-size:20px}#cam{font-size:16px}#cam.near{font-size:32px}#unit,#limit,#tape span{font-size:18px}dt{font-size:15px}dd{font-size:28px}dd small{font-size:15px}#map strong{font-size:28px}#nav strong{font-size:21px}#nav small{font-size:15px}#nav .chip{width:48px;height:48px;margin-right:12px}#nav .chip svg{width:28px;height:28px}svg.i{width:32px;height:32px}#main{min-height:84px;font-size:29px}#report{font-size:25px}#reset{font-size:19px}#compass{height:54px}}
 @media(prefers-reduced-motion:reduce){#arc,#tint{transition:none}}
 </style></head><body>
 <div id="sky"></div><img id="photo" alt="" hidden><div id="shade" hidden></div><div id="tint"></div><canvas id="view" hidden></canvas><input id="file" type="file" accept="image/*" hidden>
@@ -99,13 +100,13 @@ main{flex-direction:row}#stage{flex:1.5;margin-right:16px}#side{flex:1;min-width
 <button class="tile" id="open"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-4l2.2-5.5h11.6L20 12v4zM4 12h16M5.5 16v2.5M18.5 16v2.5M7.5 14h.01M16.5 14h.01"/></svg><span>แต่งรถ</span></button>
 <button class="tile" id="setup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/></svg><span>ตั้งค่า</span></button>
 </div>
-<div id="go"><button id="main"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12L21 3l-7 18-3-7z"/></svg><span id="mainText"></span></button><button id="reset" hidden>ล้างทริป</button></div>
+<div id="go"><button id="main"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12L21 3l-7 18-3-7z"/></svg><span id="mainText"></span></button><button id="report"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17h-19zM12 10v4.5M12 17.3v.01"/></svg><span id="reportText"></span></button><button id="reset" hidden>ล้างทริป</button></div>
 </div>
 </main>
-<section id="panel" aria-label="แต่งรถและตั้งค่า" hidden><div id="tabs" role="tablist"><button role="tab" data-tab="car">แต่งรถ</button><button role="tab" data-tab="set">ตั้งค่า</button></div><div id="opts"></div><button id="done">เสร็จแล้ว</button></section><section id="live" aria-label="กล้องและเหตุการณ์สด" hidden><header>ด่านและเหตุการณ์สด<button id="closeLive">ปิด</button></header><button id="police">ดูด่านที่คนรายงานใน Waze</button><div id="liveList"></div><p class="credit">เหตุการณ์สด: <a href="https://itic.longdo.com/opendata/">iTIC Foundation / Longdo Traffic</a> (CC BY 4.0)<br>พิกัดกล้อง: <a href="https://mapatlas.eu">MapAtlas</a> (CC BY 4.0) ข้อมูล พ.ค. 2567 รวมจุดซ้ำและตัดความเร็วที่ผิดออก<span id="osm" hidden> และ © OpenStreetMap contributors</span></p></section>
+<section id="panel" aria-label="แต่งรถและตั้งค่า" hidden><div id="tabs" role="tablist"><button role="tab" data-tab="car">แต่งรถ</button><button role="tab" data-tab="set">ตั้งค่า</button></div><div id="opts"></div><button id="done">เสร็จแล้ว</button></section><section id="live" aria-label="กล้องและเหตุการณ์สด" hidden><header>ด่านและเหตุการณ์สด<button id="closeLive">ปิด</button></header><button id="police">ดูด่านที่คนรายงานใน Waze</button><div id="liveList"></div><p class="credit" id="shareNote" hidden>ปุ่ม "แจ้งด่าน" ส่งเฉพาะพิกัดและเวลาของจุดนั้นให้ทุกคนที่ใช้แอพเห็น 3 ชั่วโมง ไม่ส่งชื่อหรือเส้นทาง</p><p class="credit">เหตุการณ์สด: <a href="https://itic.longdo.com/opendata/">iTIC Foundation / Longdo Traffic</a> (CC BY 4.0)<br>พิกัดกล้อง: <a href="https://mapatlas.eu">MapAtlas</a> (CC BY 4.0) ข้อมูล พ.ค. 2567 รวมจุดซ้ำและตัดความเร็วที่ผิดออก<span id="osm" hidden> และ © OpenStreetMap contributors</span></p></section>
 <section id="apps" aria-label="แอพทั้งหมด" hidden><header>แอพทั้งหมด<button id="closeApps">ปิด</button></header><div id="grid"></div><div class="row" id="addRow"><label for="appName">เพิ่มเอง</label><input id="appName" type="text" placeholder="ชื่อแอพ"><input id="appLink" type="text" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="ลิงก์ เช่น joox:// หรือ www.example.com"><button id="addApp">เพิ่ม</button></div></section><div id="toast" role="alert" hidden></div>
 <script src="three.min.js"></script><script src="car.js"></script>
-<script src="trip.js"></script>
+<script src="config.js"></script><script src="trip.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), TOP = 160, STALE = 5000;
@@ -140,7 +141,7 @@ let error = '', over = false, lock = null, lockFailed = false, audio = null, res
 const inApp = /CityDriveApp/.test(navigator.userAgent); // the Android app keeps the screen on itself
 let photo = ''; try { photo = localStorage.getItem('photo') || '' } catch {}
 
-let shipped = [], cams = load('cams', { at: 0, list: [] }), all = cams.list, live = [], liveAt = 0, own = load('own', { list: [] });
+let shipped = [], cams = load('cams', { at: 0, list: [] }), all = cams.list, live = [], feed = [], reports = [], liveAt = 0, own = load('own', { list: [] });
 const KIND = { speed: 'กล้องความเร็ว', light: 'กล้องไฟแดง', own: 'กล้องที่ปักไว้',
   check: 'ด่านตรวจ', crash: 'อุบัติเหตุ', broken: 'รถเสีย', flood: 'น้ำท่วม', fire: 'ไฟไหม้', closed: 'ถนนปิด', works: 'ก่อสร้าง' };
 let heading = null, from = null, near = null, warned = {}, pinnedAt = 0;
@@ -166,17 +167,47 @@ async function loadLive() {
   if (document.hidden) return;
   try {
     const res = await fetch(EVENTS_URL);
-    if (res.ok) { live = parseEvents(await res.json(), Date.now()); liveAt = Date.now() }
+    if (res.ok) { feed = parseEvents(await res.json(), Date.now()); liveAt = Date.now() }
   } catch {}
-  if (Date.now() - liveAt > 18e5) live = [];
-  draw(); if (!$('live').hidden) drawLive();
+  if (Date.now() - liveAt > 18e5) feed = [];
+  joinLive();
+}
+function joinLive() { live = gatherReports(reports, Date.now()).concat(feed); draw(); if (!$('live').hidden) drawLive() }
+
+const sharing = !!(REPORTS.project && REPORTS.key);
+const reportsCall = async (what, body) => { // sent as plain text so the browser needs no extra request first
+  const res = await fetch(`${REPORTS.host}/v1/projects/${REPORTS.project}/databases/(default)/documents:${what}?key=${REPORTS.key}`, { method: 'POST', body: JSON.stringify(body) });
+  if (!res.ok) throw Error('HTTP ' + res.status);
+  return res.json();
+};
+async function loadReports() {
+  if (!sharing || document.hidden) return;
+  try { reports = parseReports(await reportsCall('runQuery', reportsQuery(Date.now()))) } catch (e) { console.warn(e) }
+  joinLive();
+}
+let pending = null, reportedAt = 0; // a report waits five seconds, so a wrong tap can be taken back
+const spotHere = () => last && live.find(e => e.crowd && metres(e, last) < 400);
+$('report').onclick = () => {
+  if (pending) { clearTimeout(pending.timer); pending = null; toast('ยกเลิกแล้ว ยังไม่ได้ส่ง'); return draw() }
+  if (!last) return;
+  if (Date.now() - reportedAt < 3e4) return toast('เพิ่งแจ้งไป รอสักครู่');
+  const r = { lat: +last.lat.toFixed(4), lon: +last.lon.toFixed(4), gone: !!spotHere() };
+  pending = { gone: r.gone, until: Date.now() + 5000, timer: setTimeout(() => sendReport(r), 5000) }; draw();
+};
+async function sendReport(r) {
+  pending = null; draw();
+  try {
+    await reportsCall('commit', reportWrite(REPORTS.project, Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''), r));
+    reportedAt = Date.now(); warned[r.lat + ',' + r.lon] = reportedAt; reports.push({ ...r, at: reportedAt }); joinLive();
+    toast(r.gone ? 'แจ้งแล้วว่าไม่มีด่าน ขอบคุณครับ' : 'แจ้งด่านให้คนอื่นแล้ว ขอบคุณครับ');
+  } catch (e) { console.warn(e); toast('ส่งไม่ได้ ตรวจอินเทอร์เน็ตแล้วแตะอีกครั้ง') }
 }
 function drawLive() {
   const here = last || from, far = e => here ? metres(here, e) : 0, rank = e => e.kind === 'check' ? 0 : 1;
   $('liveList').textContent = '';
   const add = (title, text, kind) => { const a = document.createElement('article'), b = document.createElement('b'); a.className = kind || ''; b.textContent = title; a.append(b, text); $('liveList').append(a) };
   if (!liveAt) add('โหลดเหตุการณ์สดไม่ได้', 'ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่');
-  else if (!live.some(e => e.kind === 'check')) add('ยังไม่มีรายงานด่านใน iTIC ตอนนี้', 'ไม่ได้แปลว่าไม่มีด่านจริง');
+  else if (!live.some(e => e.kind === 'check')) add('ยังไม่มีรายงานด่านตอนนี้', 'ไม่ได้แปลว่าไม่มีด่านจริง');
   live.slice().sort((a, b) => rank(a) - rank(b) || far(a) - far(b) || b.start - a.start)
     .forEach(e => add((here ? `${(far(e) / 1000).toFixed(far(e) < 1e4 ? 1 : 0)} กม. ` : '') + (e.title || KIND[e.kind]), e.text, e.kind));
 }
@@ -327,6 +358,8 @@ function draw() {
     ? `${KIND[cam.kind]} ${Math.max(10, Math.round(cam.d / 10) * 10)} ม.${cam.limit ? ` จำกัด ${cam.limit}` : ''}`
     : running ? '' : `กล้อง ${all.length + own.list.length} จุด${liveAt ? ` · ด่าน ${live.filter(e => e.kind === 'check').length} · เหตุสด ${live.filter(e => e.kind !== 'check').length}` : ''} ›`;
   $('pinText').textContent = now - pinnedAt < 8000 ? 'เลิกปัก' : 'ปักกล้อง'; $('pin').disabled = lost || !running;
+  $('reportText').textContent = pending ? `แตะเพื่อยกเลิก (${Math.max(1, Math.ceil((pending.until - now) / 1000))})` : spotHere() ? 'ไม่มีด่านแล้ว' : 'แจ้งด่าน';
+  $('report').className = pending ? 'wait' : ''; $('report').disabled = !pending && (lost || !last);
   $('dist').textContent = (trip.distance / 1000).toFixed(1);
   const t = Math.floor(elapsed() / 1000), two = n => String(n).padStart(2, '0');
   $('time').textContent = `${Math.floor(t / 3600)}:${two(Math.floor(t / 60) % 60)}:${two(t % 60)}`;
@@ -468,7 +501,8 @@ addEventListener('pagehide', () => { if (running) store() });
 setInterval(draw, 500);
 setInterval(() => { if (running) store() }, 5000);
 showPhoto(); draw(); loadCameras(); loadLive(); setInterval(loadLive, 18e4);
-document.addEventListener('visibilitychange', () => { if (Date.now() - liveAt > 6e4) loadLive() });
+document.body.classList.toggle('share', sharing); $('shareNote').hidden = !sharing; loadReports(); setInterval(loadReports, 12e4);
+document.addEventListener('visibilitychange', () => { if (Date.now() - liveAt > 6e4) loadLive(); loadReports() });
 addEventListener('pointerdown', () => { if (running && !audio) wakeSound() });
 if (trip.live && Date.now() - trip.live < 18e5) start(); // the phone closed the page while another app was open
 if (!inApp && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

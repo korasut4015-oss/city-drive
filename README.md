@@ -12,3 +12,7 @@
  โมเดล 3 มิติใช้ three.js (MIT)
 
 `city.bin` ดัดแปลงจาก [Honda City RS](https://sketchfab.com/3d-models/honda-city-rs-1d5a7dc0b3674e779bf88afdd2f4fd46) โดย 3DHA (https://sketchfab.com/howtodrwcars) สัญญาอนุญาต [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) ตัดพื้นผิวออก แยกชิ้นส่วน และจัดล้อใหม่ด้วย `tools/convert-city.py`
+
+## แจ้งด่านร่วมกัน
+
+รายงานเก็บใน Firestore ของ Firebase ชื่อ `checkpoints` แต่ละรายการมีแค่พิกัด เวลา และบอกว่ามีหรือไม่มีด่าน แสดง 3 ชั่วโมง ใส่ `projectId` และ `apiKey` ใน `config.js` และเผยแพร่กฎใน `firestore.rules` ถ้า `config.js` ว่าง ปุ่มแจ้งด่านจะซ่อนอยู่

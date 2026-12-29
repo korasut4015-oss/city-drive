@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Anyone using the app can read recent checkpoints and add one. Nobody can change or delete them.
+    match /checkpoints/{id} {
+      allow list: if request.query.limit <= 200;
+      allow create: if request.resource.data.keys().hasOnly(['lat', 'lon', 'gone', 'at'])
+        && request.resource.data.keys().hasAll(['lat', 'lon', 'gone', 'at'])
+        && request.resource.data.lat is number && request.resource.data.lat > 5 && request.resource.data.lat < 21
+        && request.resource.data.lon is number && request.resource.data.lon > 97 && request.resource.data.lon < 106
+        && request.resource.data.gone is bool
+        && request.resource.data.at == request.time;
+    }
+  }
+}

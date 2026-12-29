@@ -97,4 +97,33 @@ function parseEvents(json, now) {
     .filter(e => e.kind && e.lat > 5 && e.lat < 21 && e.lon > 97 && e.lon < 106 && e.start <= now && e.stop > now);
 }
 
-if (typeof module !== 'undefined') module.exports = { metres, newTrip, addFix, bearing, cameraAhead, parseCameras, CAMERA_URL, mergeCameras, parseAtlas, parseEvents };
+// Checkpoints reported by people using this app. A report lasts three hours; "gone" clears what was reported there before it.
+const REPORT_LIFE = 3 * 36e5;
+function reportsQuery(now) {
+  return { structuredQuery: { from: [{ collectionId: 'checkpoints' }], orderBy: [{ field: { fieldPath: 'at' }, direction: 'DESCENDING' }], limit: 200,
+    where: { fieldFilter: { field: { fieldPath: 'at' }, op: 'GREATER_THAN', value: { timestampValue: new Date(now - REPORT_LIFE).toISOString() } } } } };
+}
+function reportWrite(project, id, r) { // the server stamps the time
+  return { writes: [{ update: { name: `projects/${project}/databases/(default)/documents/checkpoints/${id}`,
+    fields: { lat: { doubleValue: r.lat }, lon: { doubleValue: r.lon }, gone: { booleanValue: r.gone } } },
+    updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] };
+}
+function parseReports(rows) {
+  const num = v => v ? Number(v.doubleValue !== undefined ? v.doubleValue : v.integerValue) : NaN;
+  return rows.filter(r => r.document).map(r => r.document.fields).map(f => ({ lat: num(f.lat), lon: num(f.lon), gone: !!(f.gone && f.gone.booleanValue), at: Date.parse(f.at && f.at.timestampValue) }))
+    .filter(r => r.lat > 5 && r.lat < 21 && r.lon > 97 && r.lon < 106 && r.at);
+}
+function gatherReports(list, now) {
+  let spots = [];
+  for (const r of list.slice().sort((a, b) => a.at - b.at)) {
+    if (now - r.at > REPORT_LIFE) continue;
+    const near = s => metres(s, r) < 400;
+    if (r.gone) { spots = spots.filter(s => !near(s)); continue }
+    const spot = spots.find(near);
+    if (spot) { spot.count++; spot.at = r.at } else spots.push({ lat: r.lat, lon: r.lon, count: 1, at: r.at });
+  }
+  return spots.map(s => ({ lat: s.lat, lon: s.lon, kind: 'check', crowd: true, title: 'ด่านตรวจ', start: s.at, stop: s.at + REPORT_LIFE,
+    text: `ผู้ใช้แอพแจ้ง ${s.count} ครั้ง ล่าสุด ${Math.max(0, Math.round((now - s.at) / 6e4))} นาทีที่แล้ว` }));
+}
+
+if (typeof module !== 'undefined') module.exports = { metres, newTrip, addFix, bearing, cameraAhead, parseCameras, CAMERA_URL, mergeCameras, parseAtlas, parseEvents, reportsQuery, reportWrite, parseReports, gatherReports };

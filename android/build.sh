@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 rm -rf build; mkdir -p build/assets build/classes
-cp ../{index.html,trip.js,car.js,three.min.js,city.bin,scene-space.jpg,scene-dusk.jpg,cameras.json,manifest.webmanifest,icon-180.png,icon-512.png} build/assets/
+cp ../{index.html,config.js,trip.js,car.js,three.min.js,city.bin,scene-space.jpg,scene-dusk.jpg,cameras.json,manifest.webmanifest,icon-180.png,icon-512.png} build/assets/
 cp ../icon-512.png res/drawable/icon.png
 javac -nowarn -source 8 -target 8 -bootclasspath $JAR -d build/classes $(find src -name '*.java')
 dalvik-exchange --dex --min-sdk-version=24 --output=build/classes.dex build/classes
