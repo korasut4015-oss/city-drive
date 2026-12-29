@@ -1,0 +1,12 @@
+# City Drive
+
+หน้าจอขับรถจาก GPS มีโมเดลรถ 3 มิติ และเตือนกล้องความเร็ว ใช้โค้ดชุดเดียวกันทั้ง iPhone (เว็บแอพ) และ Android (`city-drive.apk`)
+
+- `index.html` หน้าจอ, `trip.js` การคำนวณทริปและกล้อง, `car.js` โมเดลรถ
+- `node update-cameras.js` ดึงพิกัดกล้องล่าสุดลง `cameras.json`
+- `bash android/build.sh` สร้าง APK ต้องเก็บ `android/key.jks` ไว้ ไม่อย่างนั้นจะอัปเดตทับแอพเดิมไม่ได้
+- iPhone ต้องเปิดจากเว็บที่เป็น https จึงจะใช้ GPS ได้
+
+ข้อมูลกล้อง © OpenStreetMap contributors (ODbL) โมเดล 3 มิติใช้ three.js (MIT)
+
+`city.bin` ดัดแปลงจาก [Honda City RS](https://sketchfab.com/3d-models/honda-city-rs-1d5a7dc0b3674e779bf88afdd2f4fd46) โดย 3DHA (https://sketchfab.com/howtodrwcars) สัญญาอนุญาต [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) ตัดพื้นผิวออก แยกชิ้นส่วน และจัดล้อใหม่ด้วย `tools/convert-city.py`
