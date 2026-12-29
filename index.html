@@ -158,6 +158,15 @@ let running = false, startedAt = 0, watch = null, last = null, speed = 0, seenAt
 let error = '', over = false, lock = null, lockFailed = false, audio = null, resetArmed = 0;
 
 const inApp = /CityDriveApp/.test(navigator.userAgent); // the Android app keeps the screen on itself
+const phone = window.webkit && webkit.messageHandlers && webkit.messageHandlers.drive; // the iPhone app: it keeps watching in the background and feeds CarPlay
+let told = '';
+function tell() {
+  if (!phone) return;
+  const now = Date.now(), up = live.filter(e => e.stop > now), row = e => [e.lat, e.lon, 0, e.kind, e.stop];
+  const m = { running, limit: prefs.limit, sound: prefs.sound, paint: look3d.color.slice(1).toLowerCase(), cams: all.concat(own.list).map(c => [c[0], c[1], c[2], c[3], 0]),
+    events: up.filter(e => !e.crowd).map(row), checks: up.filter(e => e.crowd).map(row), reports: sharing ? `${REPORTS.host}/v1/projects/${REPORTS.project}/databases/(default)/documents:runQuery?key=${REPORTS.key}` : '' };
+  const text = JSON.stringify(m); if (text !== told) { told = text; phone.postMessage(m) }
+}
 let photo = ''; try { photo = localStorage.getItem('photo') || '' } catch {}
 
 let shipped = [], cams = load('cams', { at: 0, list: [] }), all = cams.list, live = [], feed = [], reports = [], liveAt = 0, own = load('own', { list: [] });
@@ -269,7 +278,7 @@ function warn(text, pitch, times) {
 }
 
 async function keepAwake() {
-  if (inApp || !running || document.hidden || (lock && !lock.released)) return;
+  if (inApp || phone || !running || document.hidden || (lock && !lock.released)) return;
   try { lock = await navigator.wakeLock.request('screen'); lockFailed = false; if (!running) lock.release() }
   catch { lockFailed = true }
   draw();
@@ -519,7 +528,7 @@ $('opts').onchange = e => {
 $('sound').onclick = () => { const k = Object.keys(SOUNDS); prefs.sound = k[(k.indexOf(prefs.sound) + 1) % k.length]; save('prefs', prefs); draw() };
 document.addEventListener('visibilitychange', () => { if (running) store(); if (audio) audio.resume(); keepAwake(); showPhoto() });
 addEventListener('pagehide', () => { if (running) store() });
-setInterval(draw, 500);
+setInterval(draw, 500); setInterval(tell, 1000);
 setInterval(() => { if (running) store() }, 5000);
 showPhoto(); draw(); loadCameras(); loadLive(); setInterval(loadLive, 18e4);
 document.body.classList.toggle('share', sharing); $('shareNote').hidden = !sharing; loadReports(); setInterval(loadReports, 12e4);

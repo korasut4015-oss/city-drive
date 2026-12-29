@@ -1,0 +1,36 @@
+name: CityDrive
+options: { deploymentTarget: { iOS: "18.0" }, createIntermediateGroups: true }
+packages: { DriveCore: { path: Core } }
+settings:
+  base: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1", CODE_SIGN_STYLE: Automatic, TARGETED_DEVICE_FAMILY: "1" }
+targets:
+  CityDrive:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    dependencies: [{ package: DriveCore }, { target: CityDriveWidget }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: io.github.korasut4015-oss.citydrive, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon } }
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: City Drive
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+        NSLocationWhenInUseUsageDescription: ใช้ตำแหน่งเพื่อแสดงความเร็ว และเตือนกล้องกับด่านข้างหน้า
+        UIBackgroundModes: [location, audio]
+        UILaunchScreen: { UIColorName: "" }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+  CityDriveWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: io.github.korasut4015-oss.citydrive.widget, SKIP_INSTALL: "YES" } }
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: City Drive
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }

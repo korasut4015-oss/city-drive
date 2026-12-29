@@ -1,0 +1,37 @@
+name: iPhone app
+on:
+  push: { paths: ["ios/**", ".github/workflows/ios.yml"] }
+  workflow_dispatch: { inputs: { testflight: { description: "Send to TestFlight (needs the Apple keys)", type: boolean, default: false } } }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path ios/Core
+      - run: which xcodegen || brew install xcodegen
+      - run: xcodegen generate --spec ios/project.yml
+      - name: Build for the simulator
+        run: xcodebuild build -project ios/CityDrive.xcodeproj -scheme CityDrive -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet
+  testflight:
+    if: github.event_name == 'workflow_dispatch' && inputs.testflight
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 45
+    env: { TEAM: "${{ secrets.APPLE_TEAM_ID }}", KEY_ID: "${{ secrets.APPLE_KEY_ID }}", ISSUER: "${{ secrets.APPLE_ISSUER_ID }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: which xcodegen || brew install xcodegen
+      - run: xcodegen generate --spec ios/project.yml
+      - name: Archive and upload
+        env: { KEY: "${{ secrets.APPLE_KEY_P8 }}" }
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/key.p8"
+          SIGN=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild archive -project ios/CityDrive.xcodeproj -scheme CityDrive -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" "${SIGN[@]}" -quiet
+          plutil -create xml1 "$RUNNER_TEMP/export.plist"
+          plutil -insert method -string app-store-connect "$RUNNER_TEMP/export.plist"
+          plutil -insert destination -string upload "$RUNNER_TEMP/export.plist"
+          plutil -insert teamID -string "$TEAM" "$RUNNER_TEMP/export.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" -exportPath "$RUNNER_TEMP/out" -exportOptionsPlist "$RUNNER_TEMP/export.plist" "${SIGN[@]}"

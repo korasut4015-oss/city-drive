@@ -1,3 +1,7 @@
 android/build/
 android/key.jks
 *.idsig
+ios/*.xcodeproj/
+ios/App/Info.plist
+ios/Widget/Info.plist
+.build/
