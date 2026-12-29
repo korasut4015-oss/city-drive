@@ -33,7 +33,7 @@ targets:
         CFBundleDisplayName: City Drive
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        UIAppFonts: [Pattaya-Regular.ttf, BaiJamjuree-Medium.ttf, BaiJamjuree-Bold.ttf]
+        UIAppFonts: [LINESeedSansTH-Regular.ttf, LINESeedSansTH-ExtraBold.ttf]
         NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
   CityDriveUITests:
     type: bundle.ui-testing

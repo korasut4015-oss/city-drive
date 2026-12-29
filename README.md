@@ -17,7 +17,9 @@
 
 รายงานเก็บใน Firestore ของ Firebase ชื่อ `checkpoints` แต่ละรายการมีแค่พิกัด เวลา และบอกว่ามีหรือไม่มีด่าน แสดง 3 ชั่วโมง ใส่ `projectId` และ `apiKey` ใน `config.js` และเผยแพร่กฎใน `firestore.rules` ถ้า `config.js` ว่าง ปุ่มแจ้งด่านจะซ่อนอยู่
 
-ตัวหนังสือ Pattaya, Bai Jamjuree, Fahkwang, Chonburi, Pridi, Sriracha, Kanit, Chakra Petch และ K2D (SIL Open Font License 1.1, ดู `fonts/OFL-*.txt`)
+โลโก้แอพใน `logos.js` มาจาก [gilbarbara/logos](https://github.com/gilbarbara/logos) และ [Simple Icons](https://simpleicons.org) (CC0 ทั้งคู่) เครื่องหมายการค้าเป็นของเจ้าของแต่ละราย ใช้บอกว่าปุ่มเปิดแอพใดเท่านั้น
+
+ตัวหนังสือ LINE Seed Sans TH, Pattaya, Bai Jamjuree, Fahkwang, Chonburi, Pridi, Sriracha, Kanit, Chakra Petch และ K2D (SIL Open Font License 1.1, ดู `fonts/OFL-*.txt`)
 
 ## แอพ iPhone และจอ CarPlay (`ios/`)
 
