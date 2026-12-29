@@ -40,6 +40,8 @@ jobs:
             [ $((i % 4)) = 2 ] && { ./click $F 0.117 0.86; read -r X Y W2 H2 <<< "$F"; osascript -e "tell application \"System Events\" to click at {$((X + W2 * 117 / 1000)), $((Y + H2 * 86 / 100))}"; } 2>&1 || true; sleep 3; screencapture -x "shots/mac-$(printf %02d $i).png" || true; xcrun simctl io "$ID" screenshot --display=external "shots/car-$(printf %02d $i).png" >/dev/null 2>&1 || true; done) & W=$!
           xcodebuild test-without-building -derivedDataPath dd -project ios/CityDrive.xcodeproj -scheme CityDrive -destination "id=$ID" -only-testing:CityDriveUITests/DemoTests/testDrive -resultBundlePath out.xcresult -quiet && R=0 || R=$?
           kill $W || true
+          xcrun simctl uninstall "$ID" io.github.korasut4015-oss.citydrive # forget the trip that is still running
+          xcrun simctl install "$ID" dd/Build/Products/Debug-iphonesimulator/CityDrive.app
           xcrun simctl privacy "$ID" reset location io.github.korasut4015-oss.citydrive
           xcodebuild test-without-building -derivedDataPath dd -project ios/CityDrive.xcodeproj -scheme CityDrive -destination "id=$ID" -only-testing:CityDriveUITests/DemoTests/testFirstTime -resultBundlePath first.xcresult -quiet || R=$?
           exit $R
