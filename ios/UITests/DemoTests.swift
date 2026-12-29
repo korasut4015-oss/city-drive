@@ -27,6 +27,17 @@ final class DemoTests: XCTestCase {
         }
     }
 
+    /// The very first start, with the location question still unanswered.
+    func testFirstTime() {
+        let app = XCUIApplication(), home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        metresLeft = 900; drive(1, step: 0); app.launch()
+        let go = app.webViews.buttons["ออกเดินทาง"]
+        XCTAssertTrue(go.waitForExistence(timeout: 60)); Thread.sleep(forTimeInterval: 5)
+        go.tap(); Thread.sleep(forTimeInterval: 3); shoot("a-first-question"); allow(home)
+        Thread.sleep(forTimeInterval: 3); shoot("b-second-question"); note("second question", app); allow(app); allow(home)
+        drive(6, step: 5); shoot("c-first-drive")
+        XCTAssertTrue(app.webViews.buttons["หยุดพัก"].exists, "the trip did not start on first use")
+    }
     func testDrive() {
         let app = XCUIApplication(), home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         app.launchArguments = ["-AppleLanguages", "(th)", "-AppleLocale", "th_TH"]
@@ -55,7 +66,9 @@ final class DemoTests: XCTestCase {
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035)).press(forDuration: 1.2); drive(3, step: 2); shoot("7-island-open")
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).tap(); drive(2, step: 1)
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.0)).press(forDuration: 0.1, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.9)))
-        drive(4, step: 1); shoot("8-lock-screen"); allow(home)
+        drive(4, step: 1); shoot("8-lock-screen")
+        for word in ["Allow", "อนุญาต"] where home.buttons[word].exists { home.buttons[word].tap(); break }
+        drive(3, step: 1); shoot("9-card-allowed"); note("lock screen", home)
         drive(75, step: 1) // time for the workflow to photograph the CarPlay window
     }
 }

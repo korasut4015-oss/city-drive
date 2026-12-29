@@ -37,19 +37,23 @@ jobs:
           swiftc ios/UITests/click.swift -o click
           (for i in $(seq 1 90); do sleep 8;
             F=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of (first window whose name contains "CarPlay")' 2>&1 | tr -d ' ' | tr ',' ' '); echo "window $F"
-            [ $((i % 4)) = 2 ] && ./click $F 0.117 0.86 || true; sleep 3; screencapture -x "shots/mac-$(printf %02d $i).png" || true; xcrun simctl io "$ID" screenshot --display=external "shots/car-$(printf %02d $i).png" >/dev/null 2>&1 || true; done) & W=$!
-          xcodebuild test-without-building -derivedDataPath dd -project ios/CityDrive.xcodeproj -scheme CityDrive -destination "id=$ID" -resultBundlePath out.xcresult -quiet && R=0 || R=$?
-          kill $W || true; exit $R
+            [ $((i % 4)) = 2 ] && { ./click $F 0.117 0.86; read -r X Y W2 H2 <<< "$F"; osascript -e "tell application \"System Events\" to click at {$((X + W2 * 117 / 1000)), $((Y + H2 * 86 / 100))}"; } 2>&1 || true; sleep 3; screencapture -x "shots/mac-$(printf %02d $i).png" || true; xcrun simctl io "$ID" screenshot --display=external "shots/car-$(printf %02d $i).png" >/dev/null 2>&1 || true; done) & W=$!
+          xcodebuild test-without-building -derivedDataPath dd -project ios/CityDrive.xcodeproj -scheme CityDrive -destination "id=$ID" -only-testing:CityDriveUITests/DemoTests/testDrive -resultBundlePath out.xcresult -quiet && R=0 || R=$?
+          kill $W || true
+          xcrun simctl privacy "$ID" reset location io.github.korasut4015-oss.citydrive
+          xcodebuild test-without-building -derivedDataPath dd -project ios/CityDrive.xcodeproj -scheme CityDrive -destination "id=$ID" -only-testing:CityDriveUITests/DemoTests/testFirstTime -resultBundlePath first.xcresult -quiet || R=$?
+          exit $R
       - name: Print the pictures
         if: always()
         run: |
           xcrun xcresulttool export attachments --path out.xcresult --output-path att || true
+          xcrun xcresulttool export attachments --path first.xcresult --output-path att2 || true
           python3 - <<'P'
           import json,os,shutil
-          if os.path.exists('att/manifest.json'):
-              for t in json.load(open('att/manifest.json')):
+          for D in ('att','att2'):
+              for t in json.load(open(D+'/manifest.json')) if os.path.exists(D+'/manifest.json') else []:
                   for a in t.get('attachments',[]): 
-                      f='att/'+a['exportedFileName']
+                      f=D+'/'+a['exportedFileName']
                       if a['suggestedHumanReadableName'].startswith('note'): print(open(f,errors='replace').read())
                       else: shutil.copy(f,'shots/ui-'+a['suggestedHumanReadableName'].split('_')[0]+'.png')
           P
