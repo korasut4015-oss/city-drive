@@ -54,10 +54,11 @@ public class MainActivity extends Activity {
                 return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                String name = r.getUrl().getLastPathSegment();
-                if (name == null || !HOST.equals(r.getUrl().getHost())) return null;
+                String path = r.getUrl().getPath();
+                if (path == null || path.length() < 2 || !HOST.equals(r.getUrl().getHost())) return null;
+                String name = path.substring(1); // keeps the folder, as in fonts/
                 String type = name.endsWith(".html") ? "text/html" : name.endsWith(".js") ? "text/javascript"
-                        : name.endsWith(".jpg") ? "image/jpeg" : name.endsWith(".png") ? "image/png" : "application/json";
+                        : name.endsWith(".jpg") ? "image/jpeg" : name.endsWith(".png") ? "image/png" : name.endsWith(".woff2") ? "font/woff2" : "application/json";
                 try {
                     return new WebResourceResponse(type, "utf-8", getAssets().open(name));
                 } catch (IOException e) {
