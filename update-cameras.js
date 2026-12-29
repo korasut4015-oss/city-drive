@@ -1,12 +1,17 @@
-// Refreshes the bundled camera list: node update-cameras.js [saved TH.geojson]
-const fs = require('fs'), { parseAtlas } = require('./trip.js');
-const URL = 'https://mapatlas.eu/data/camera-index/TH.geojson'; // CC BY 4.0
+// Refreshes the bundled camera lists: node update-cameras.js [saved TH.geojson] [saved Overpass answer]
+// Two files, because the sources have different licences: MapAtlas is CC BY 4.0, OpenStreetMap is ODbL.
+const fs = require('fs'), { parseAtlas, parseCameras, CAMERA_URL } = require('./trip.js');
+const ATLAS = 'https://mapatlas.eu/data/camera-index/TH.geojson';
+const read = async (file, url) => {
+  if (file) return JSON.parse(fs.readFileSync(file));
+  const r = await fetch(url); if (!r.ok) throw Error('HTTP ' + r.status); return r.json();
+};
+const write = (name, at, list) => {
+  if (!list.length || !(at > 0)) throw Error('no cameras in the answer for ' + name);
+  fs.writeFileSync(__dirname + '/' + name, JSON.stringify({ at, list }));
+  console.log(`${name}: ${list.length} cameras, ${new Date(at).toISOString().slice(0, 10)}`);
+};
 (async () => {
-  let json;
-  if (process.argv[2]) json = JSON.parse(fs.readFileSync(process.argv[2]));
-  else { const r = await fetch(URL); if (!r.ok) throw Error('HTTP ' + r.status); json = await r.json() }
-  const list = parseAtlas(json);
-  if (!list.length) throw Error('no cameras in the answer');
-  fs.writeFileSync(__dirname + '/cameras.json', JSON.stringify({ at: Date.parse(json.snapshot), list }));
-  console.log(`${list.length} cameras, snapshot ${json.snapshot}`);
+  const atlas = await read(process.argv[2], ATLAS); write('cameras.json', Date.parse(atlas.snapshot), parseAtlas(atlas));
+  const osm = await read(process.argv[3], CAMERA_URL); write('cameras-osm.json', Date.parse(osm.osm3s.timestamp_osm_base), parseCameras(osm));
 })().catch(e => { console.error(e.message); process.exit(1) });

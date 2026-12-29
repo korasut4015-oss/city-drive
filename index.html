@@ -175,10 +175,11 @@ const KIND = { speed: 'กล้องความเร็ว', light: 'กล�
 let heading = null, from = null, near = null, warned = {}, pinnedAt = 0;
 const WEEK = 7 * 864e5, tidy = c => Array.isArray(c.list) && c.list.length;
 
-// The list shipped with the app works offline; cameras mapped in OpenStreetMap are added when there is internet.
+// Both lists shipped with the app work offline; the OpenStreetMap one is refreshed weekly when there is internet.
 async function loadCameras() {
   const join = () => { all = mergeCameras(shipped, cams.list); draw() };
   try { const file = await (await fetch('cameras.json')).json(); if (tidy(file)) shipped = file.list } catch {}
+  try { const file = await (await fetch('cameras-osm.json')).json(); if (tidy(file) && file.at > cams.at) cams = file } catch {}
   join();
   if (Date.now() - cams.at < WEEK) return;
   try {
