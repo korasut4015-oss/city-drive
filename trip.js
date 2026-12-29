@@ -38,7 +38,7 @@ function bearing(a, b) {
   return (Math.atan2(y, x) / r + 360) % 360;
 }
 
-// Cameras are [lat, lon, limit in km/h or 0, kind]; kind is 'speed', 'light' or 'own' (saved by the driver).
+// Cameras are [lat, lon, limit in km/h or 0, kind]; kind is 'speed', 'light', 'own' (saved by the driver) or a live event.
 // Returns the nearest one roughly in the direction of travel, or null.
 function cameraAhead(cams, pos, heading, range) {
   let best = null;
@@ -71,4 +71,30 @@ function parseCameras(json) {
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { metres, newTrip, addFix, bearing, cameraAhead, parseCameras, CAMERA_URL };
+// Drops a second pole of the same kind within 60 m, so one spot warns once.
+function mergeCameras(a, b) {
+  const out = [];
+  for (const c of a.concat(b)) {
+    const twin = out.find(o => o[3] === c[3] && Math.abs(o[0] - c[0]) < .001 && metres({ lat: o[0], lon: o[1] }, { lat: c[0], lon: c[1] }) < 60);
+    if (!twin) out.push(c.slice()); else if (!twin[2]) twin[2] = c[2];
+  }
+  return out;
+}
+
+// MapAtlas Camera Index. It gives every red-light camera a limit of 140, which no Thai road has, so those limits are dropped.
+function parseAtlas(json) {
+  return mergeCameras(json.features.map(f => {
+    const [lon, lat] = f.geometry.coordinates, p = f.properties, light = p.class === 'signal';
+    return [lat, lon, !light && p.limitKph >= 20 && p.limitKph <= 120 ? p.limitKph : 0, light ? 'light' : 'speed'];
+  }), []);
+}
+
+// Live reports from iTIC. Times are Thai local time.
+const EVENTS_URL = 'https://event.longdo.com/feed/json', EVENT_KINDS = { 9: 'check', 3: 'crash', 1: 'broken', 6: 'flood', 15: 'fire', 19: 'closed', 2: 'works' };
+function parseEvents(json, now) {
+  const time = s => Date.parse(String(s).replace(' ', 'T') + (String(s).length > 10 ? '' : 'T23:59:59') + '+07:00');
+  return json.map(e => ({ lat: +e.latitude, lon: +e.longitude, kind: EVENT_KINDS[e.type], title: String(e.title || '').trim(), text: String(e.description || '').trim(), start: time(e.start), stop: time(e.stop) }))
+    .filter(e => e.kind && e.lat > 5 && e.lat < 21 && e.lon > 97 && e.lon < 106 && e.start <= now && e.stop > now);
+}
+
+if (typeof module !== 'undefined') module.exports = { metres, newTrip, addFix, bearing, cameraAhead, parseCameras, CAMERA_URL, mergeCameras, parseAtlas, parseEvents };

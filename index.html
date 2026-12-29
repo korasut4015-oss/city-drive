@@ -47,8 +47,10 @@ dl div{flex:1;text-align:center}dt{font-size:12px;color:var(--dim)}dd{margin:0;f
 #nav .chip{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;margin-right:10px;border-radius:50%}#nav .chip svg{width:20px;height:20px}#home .chip{background:#ffb14a;color:#2b1600}#work .chip{background:#8fb4ff;color:#0b1a3d}
 svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #slots{display:contents}#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:8px;margin-bottom:12px}
-#apps{position:fixed;top:0;left:0;width:100%;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(12,8,24,.96);z-index:5;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-#apps header{display:flex;align-items:center;justify-content:space-between;font-size:22px;font-weight:700;margin-bottom:12px}#apps header button{min-height:46px;padding:0 20px;border-radius:14px;background:#fff;color:#17101f;font-size:16px;font-weight:700}
+#apps,#live{position:fixed;top:0;left:0;width:100%;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(12,8,24,.96);z-index:5;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+#apps header,#live header{display:flex;align-items:center;justify-content:space-between;font-size:22px;font-weight:700;margin-bottom:12px}#apps header button,#live header button{min-height:46px;padding:0 20px;border-radius:14px;background:#fff;color:#17101f;font-size:16px;font-weight:700}
+#live a{color:#fff}#live article{padding:11px 14px;margin-bottom:8px;border-radius:14px;background:#1d1732;font-size:14px;color:var(--dim)}#live article b{display:block;color:#fff;font-size:16px}#live article.check{background:#ffd21f;color:#3b3000}#live article.check b{color:#171200}
+#police{width:100%;min-height:50px;margin:0 0 10px;border-radius:14px;background:#0a7ea4;font-weight:700;font-size:16px}#cam:not(.near):not(:empty){min-height:34px;padding:0 14px;border-radius:17px;background:var(--glass);border:1px solid var(--edge);color:#fff}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-gap:10px;margin-bottom:16px}#grid .tile{min-height:88px;font-size:13px;padding:6px}#grid img,#grid b{width:42px;height:42px;border-radius:11px}#grid b{display:flex;align-items:center;justify-content:center;font-size:20px}#grid .tile span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);font-size:14px;line-height:1.2;overflow:hidden}.tile span{margin-top:4px;white-space:nowrap}
 .tile:disabled{opacity:.38}.tile b,.tile img{width:28px;height:28px;border-radius:8px}.tile b{display:flex;align-items:center;justify-content:center;font-size:15px}
@@ -84,7 +86,7 @@ main{flex-direction:row}#stage{flex:1.5;margin-right:16px}#side{flex:1;min-width
 <div id="num"><div id="speed">0</div><div id="unit">กม./ชม.</div></div><button id="limit" aria-label="เปลี่ยนความเร็วที่เตือน"></button></div>
 <div id="compass" aria-hidden="true"><div id="tape"></div></div>
 <div id="car"></div>
-<div id="cam"></div><div id="status" role="status"></div>
+<button id="cam"></button><div id="status" role="status"></div>
 <dl><div><dt>ระยะทาง</dt><dd><span id="dist">0.0</span> <small>กม.</small></dd></div><div><dt>เวลา</dt><dd id="time">0:00:00</dd></div><div><dt>เฉลี่ย</dt><dd id="avg">0</dd></div><div><dt>สูงสุด</dt><dd id="max">0</dd></div></dl>
 </div>
 <div id="side">
@@ -100,7 +102,8 @@ main{flex-direction:row}#stage{flex:1.5;margin-right:16px}#side{flex:1;min-width
 <div id="go"><button id="main"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12L21 3l-7 18-3-7z"/></svg><span id="mainText"></span></button><button id="reset" hidden>ล้างทริป</button></div>
 </div>
 </main>
-<section id="panel" aria-label="แต่งรถและตั้งค่า" hidden><div id="tabs" role="tablist"><button role="tab" data-tab="car">แต่งรถ</button><button role="tab" data-tab="set">ตั้งค่า</button></div><div id="opts"></div><button id="done">เสร็จแล้ว</button></section><section id="apps" aria-label="แอพทั้งหมด" hidden><header>แอพทั้งหมด<button id="closeApps">ปิด</button></header><div id="grid"></div><div class="row" id="addRow"><label for="appName">เพิ่มเอง</label><input id="appName" type="text" placeholder="ชื่อแอพ"><input id="appLink" type="text" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="ลิงก์ เช่น joox:// หรือ www.example.com"><button id="addApp">เพิ่ม</button></div></section><div id="toast" role="alert" hidden></div>
+<section id="panel" aria-label="แต่งรถและตั้งค่า" hidden><div id="tabs" role="tablist"><button role="tab" data-tab="car">แต่งรถ</button><button role="tab" data-tab="set">ตั้งค่า</button></div><div id="opts"></div><button id="done">เสร็จแล้ว</button></section><section id="live" aria-label="กล้องและเหตุการณ์สด" hidden><header>ด่านและเหตุการณ์สด<button id="closeLive">ปิด</button></header><button id="police">ดูด่านที่คนรายงานใน Waze</button><div id="liveList"></div><p class="credit">เหตุการณ์สด: <a href="https://itic.longdo.com/opendata/">iTIC Foundation / Longdo Traffic</a> (CC BY 4.0)<br>พิกัดกล้อง: <a href="https://mapatlas.eu">MapAtlas</a> (CC BY 4.0) ข้อมูล พ.ค. 2567 รวมจุดซ้ำและตัดความเร็วที่ผิดออก<span id="osm" hidden> และ © OpenStreetMap contributors</span></p></section>
+<section id="apps" aria-label="แอพทั้งหมด" hidden><header>แอพทั้งหมด<button id="closeApps">ปิด</button></header><div id="grid"></div><div class="row" id="addRow"><label for="appName">เพิ่มเอง</label><input id="appName" type="text" placeholder="ชื่อแอพ"><input id="appLink" type="text" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="ลิงก์ เช่น joox:// หรือ www.example.com"><button id="addApp">เพิ่ม</button></div></section><div id="toast" role="alert" hidden></div>
 <script src="three.min.js"></script><script src="car.js"></script>
 <script src="trip.js"></script>
 <script>
@@ -137,34 +140,54 @@ let error = '', over = false, lock = null, lockFailed = false, audio = null, res
 const inApp = /CityDriveApp/.test(navigator.userAgent); // the Android app keeps the screen on itself
 let photo = ''; try { photo = localStorage.getItem('photo') || '' } catch {}
 
-let cams = load('cams', { at: 0, list: [] }), own = load('own', { list: [] });
-const KIND = { speed: 'กล้องความเร็ว', light: 'กล้องไฟแดง', own: 'กล้องที่ปักไว้' };
+let shipped = [], cams = load('cams', { at: 0, list: [] }), all = cams.list, live = [], liveAt = 0, own = load('own', { list: [] });
+const KIND = { speed: 'กล้องความเร็ว', light: 'กล้องไฟแดง', own: 'กล้องที่ปักไว้',
+  check: 'ด่านตรวจ', crash: 'อุบัติเหตุ', broken: 'รถเสีย', flood: 'น้ำท่วม', fire: 'ไฟไหม้', closed: 'ถนนปิด', works: 'ก่อสร้าง' };
 let heading = null, from = null, near = null, warned = {}, pinnedAt = 0;
 const WEEK = 7 * 864e5, tidy = c => Array.isArray(c.list) && c.list.length;
 
-// The copy shipped with the app works offline; a newer list replaces it when there is internet.
+// The list shipped with the app works offline; cameras mapped in OpenStreetMap are added when there is internet.
 async function loadCameras() {
-  try {
-    const shipped = await (await fetch('cameras.json')).json();
-    if (tidy(shipped) && shipped.at > cams.at) cams = shipped;
-  } catch {}
-  draw();
+  const join = () => { all = mergeCameras(shipped, cams.list); draw() };
+  try { const file = await (await fetch('cameras.json')).json(); if (tidy(file)) shipped = file.list } catch {}
+  join();
   if (Date.now() - cams.at < WEEK) return;
   try {
     const res = await fetch(CAMERA_URL);
     if (!res.ok) return;
     const list = parseCameras(await res.json());
     if (!list.length || list.length < cams.list.length / 2) return; // a partial answer
-    cams = { at: Date.now(), list }; save('cams', cams); draw();
+    cams = { at: Date.now(), list }; save('cams', cams); join();
   } catch {}
+}
+
+// Checkpoints, crashes and closed roads. The whole country is fetched, so the request carries no position.
+async function loadLive() {
+  if (document.hidden) return;
+  try {
+    const res = await fetch(EVENTS_URL);
+    if (res.ok) { live = parseEvents(await res.json(), Date.now()); liveAt = Date.now() }
+  } catch {}
+  if (Date.now() - liveAt > 18e5) live = [];
+  draw(); if (!$('live').hidden) drawLive();
+}
+function drawLive() {
+  const here = last || from, far = e => here ? metres(here, e) : 0, rank = e => e.kind === 'check' ? 0 : 1;
+  $('liveList').textContent = '';
+  const add = (title, text, kind) => { const a = document.createElement('article'), b = document.createElement('b'); a.className = kind || ''; b.textContent = title; a.append(b, text); $('liveList').append(a) };
+  if (!liveAt) add('โหลดเหตุการณ์สดไม่ได้', 'ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่');
+  else if (!live.some(e => e.kind === 'check')) add('ยังไม่มีรายงานด่านใน iTIC ตอนนี้', 'ไม่ได้แปลว่าไม่มีด่านจริง');
+  live.slice().sort((a, b) => rank(a) - rank(b) || far(a) - far(b) || b.start - a.start)
+    .forEach(e => add((here ? `${(far(e) / 1000).toFixed(far(e) < 1e4 ? 1 : 0)} กม. ` : '') + (e.title || KIND[e.kind]), e.text, e.kind));
 }
 
 function look(fix) {
   if (Number.isFinite(fix.heading) && fix.speed > 2) heading = fix.heading;
   else if (from && metres(from, fix) > 15) heading = bearing(from, fix);
   if (!from || metres(from, fix) > 15) from = fix;
-  near = heading === null || speed < 2 ? null
-    : cameraAhead(cams.list.concat(own.list), fix, heading, Math.min(1000, Math.max(300, speed * 22)));
+  const range = Math.min(1000, Math.max(300, speed * 22)), now = Date.now();
+  near = heading === null || speed < 2 ? null : cameraAhead(all.concat(own.list), fix, heading, range)
+    || cameraAhead(live.filter(e => e.stop > now).map(e => [e.lat, e.lon, 0, e.kind]), fix, heading, range);
   if (near && !(Date.now() - warned[near.id] < 180000)) { warned[near.id] = Date.now(); warn(`${KIND[near.kind]}ข้างหน้า ${Math.max(50, Math.round(near.d / 50) * 50)} เมตร${near.limit ? ' จำกัด ' + near.limit : ''}`, 1320, 3) }
 }
 
@@ -302,8 +325,7 @@ function draw() {
   $('cam').className = cam ? 'near' : '';
   $('cam').textContent = cam
     ? `${KIND[cam.kind]} ${Math.max(10, Math.round(cam.d / 10) * 10)} ม.${cam.limit ? ` จำกัด ${cam.limit}` : ''}`
-    : running ? '' : cams.list.length ? `มีพิกัดกล้อง ${(cams.list.length + own.list.length).toLocaleString()} จุด ข้อมูล © OpenStreetMap contributors`
-    : 'ยังไม่มีข้อมูลกล้อง ต่อเน็ตแล้วเปิดแอพใหม่';
+    : running ? '' : `กล้อง ${all.length + own.list.length} จุด${liveAt ? ` · ด่าน ${live.filter(e => e.kind === 'check').length} · เหตุสด ${live.filter(e => e.kind !== 'check').length}` : ''} ›`;
   $('pinText').textContent = now - pinnedAt < 8000 ? 'เลิกปัก' : 'ปักกล้อง'; $('pin').disabled = lost || !running;
   $('dist').textContent = (trip.distance / 1000).toFixed(1);
   const t = Math.floor(elapsed() / 1000), two = n => String(n).padStart(2, '0');
@@ -324,6 +346,9 @@ function draw() {
   if ($('status').textContent !== status) $('status').textContent = status;
 }
 
+$('cam').onclick = () => { if (running) return; $('osm').hidden = !cams.list.length; drawLive(); $('live').hidden = false; if (Date.now() - liveAt > 6e4) loadLive() };
+$('closeLive').onclick = () => { $('live').hidden = true };
+$('police').onclick = () => openApp(APPS.waze);
 $('main').onclick = () => running ? stop() : start(true);
 $('reset').onclick = () => {
   if (Date.now() < resetArmed) { trip = newTrip(); resetArmed = 0; store() } else resetArmed = Date.now() + 4000;
@@ -442,7 +467,8 @@ document.addEventListener('visibilitychange', () => { if (running) store(); if (
 addEventListener('pagehide', () => { if (running) store() });
 setInterval(draw, 500);
 setInterval(() => { if (running) store() }, 5000);
-showPhoto(); draw(); loadCameras();
+showPhoto(); draw(); loadCameras(); loadLive(); setInterval(loadLive, 18e4);
+document.addEventListener('visibilitychange', () => { if (Date.now() - liveAt > 6e4) loadLive() });
 addEventListener('pointerdown', () => { if (running && !audio) wakeSound() });
 if (trip.live && Date.now() - trip.live < 18e5) start(); // the phone closed the page while another app was open
 if (!inApp && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
