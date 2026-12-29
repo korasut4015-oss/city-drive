@@ -14,6 +14,14 @@ jobs:
       - run: xcodegen generate --spec ios/project.yml
       - name: Build for the simulator
         run: xcodebuild build -project ios/CityDrive.xcodeproj -scheme CityDrive -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Build the file for installing from a PC (unsigned, the installer signs it with the owner's Apple ID)
+        run: |
+          xcodebuild build -project ios/CityDrive.xcodeproj -scheme CityDrive -configuration Release -destination 'generic/platform=iOS' -derivedDataPath dev CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir Payload; cp -R dev/Build/Products/Release-iphoneos/CityDrive.app Payload/
+          zip -qry CityDrive.ipa Payload; ls -l CityDrive.ipa; shasum -a 256 CityDrive.ipa
+          echo "@@BEGIN CityDrive.ipa"; base64 -b 4000 -i CityDrive.ipa; echo "@@END CityDrive.ipa"
+      - uses: actions/upload-artifact@v4
+        with: { name: CityDrive, path: CityDrive.ipa }
   testflight:
     if: github.event_name == 'workflow_dispatch' && inputs.testflight
     needs: build
