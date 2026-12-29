@@ -17,6 +17,9 @@ final class DemoTests: XCTestCase {
             metresLeft -= step; Thread.sleep(forTimeInterval: 1)
         }
     }
+    private func note(_ what: String, _ app: XCUIApplication) {
+        let a = XCTAttachment(string: "\(what)\n\(app.debugDescription.prefix(9000))"); a.name = "note"; a.lifetime = .keepAlways; add(a)
+    }
     private func allow(_ owner: XCUIApplication) {
         for word in ["Allow While Using App", "อนุญาตขณะใช้แอป", "Allow", "อนุญาต"] {
             let b = owner.alerts.buttons[word]
@@ -30,8 +33,20 @@ final class DemoTests: XCTestCase {
         drive(1, step: 0); app.launch()
         let go = app.webViews.buttons["ออกเดินทาง"]
         XCTAssertTrue(go.waitForExistence(timeout: 60)); Thread.sleep(forTimeInterval: 6)
-        shoot("1-start"); go.tap()
-        allow(home); allow(app); allow(home); shoot("2-after-permission")
+        shoot("1-start"); note("before", app)
+        let started = app.webViews.buttons["หยุดพัก"]
+        var how = "none"
+        for (name, tap) in [("element", { go.tap() }), ("coordinate", { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.925)).tap() })] as [(String, () -> Void)] where how == "none" {
+            tap(); Thread.sleep(forTimeInterval: 2); shoot("2-\(name)"); note(name, app); allow(home); allow(app)
+            if started.waitForExistence(timeout: 6) { how = name }
+        }
+        if how == "none" {
+            app.terminate(); app.launchArguments += ["-startTrip", "YES"]; app.launch(); Thread.sleep(forTimeInterval: 10)
+            shoot("2-script"); note("script", app); allow(home); allow(app)
+            if started.waitForExistence(timeout: 10) { how = "script" }
+        }
+        note("started by \(how)", app)
+        XCTAssertNotEqual(how, "none", "the trip never started")
         drive(14, step: 10); shoot("3-driving")
         drive(Int((metresLeft - 420) / 10), step: 10); drive(5, step: 2); shoot("4-camera-ahead")
         XCUIDevice.shared.orientation = .landscapeLeft; drive(5, step: 2); shoot("5-landscape")

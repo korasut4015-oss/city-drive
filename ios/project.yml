@@ -38,7 +38,7 @@ targets:
   CityDriveUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [UITests]
+    sources: [{ path: UITests, excludes: [click.swift] }]
     dependencies: [{ target: CityDrive }]
     settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: io.github.korasut4015-oss.citydrive.uitests, GENERATE_INFOPLIST_FILE: "YES" } }
 schemes:

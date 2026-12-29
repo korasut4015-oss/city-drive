@@ -31,8 +31,14 @@ jobs:
       - name: Drive and take pictures
         timeout-minutes: 25
         run: |
-          (for i in $(seq 1 90); do sleep 12; screencapture -x "shots/mac-$(printf %02d $i).png" || true; xcrun simctl io "$ID" screenshot --display=external "shots/car-$(printf %02d $i).png" >/dev/null 2>&1 || true; done) & W=$!
-          xcodebuild test -project ios/CityDrive.xcodeproj -scheme CityDrive -destination "id=$ID" -resultBundlePath out.xcresult CODE_SIGNING_ALLOWED=NO -quiet; R=$?
+          xcodebuild build-for-testing -project ios/CityDrive.xcodeproj -scheme CityDrive -destination "id=$ID" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO -quiet
+          xcrun simctl install "$ID" dd/Build/Products/Debug-iphonesimulator/CityDrive.app
+          xcrun simctl privacy "$ID" grant location io.github.korasut4015-oss.citydrive
+          swiftc ios/UITests/click.swift -o click
+          (for i in $(seq 1 90); do sleep 8;
+            F=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of (first window whose name contains "CarPlay")' 2>&1 | tr -d ' ' | tr ',' ' '); echo "window $F"
+            [ $((i % 4)) = 2 ] && ./click $F 0.117 0.86 || true; sleep 3; screencapture -x "shots/mac-$(printf %02d $i).png" || true; xcrun simctl io "$ID" screenshot --display=external "shots/car-$(printf %02d $i).png" >/dev/null 2>&1 || true; done) & W=$!
+          xcodebuild test-without-building -derivedDataPath dd -project ios/CityDrive.xcodeproj -scheme CityDrive -destination "id=$ID" -resultBundlePath out.xcresult -quiet && R=0 || R=$?
           kill $W || true; exit $R
       - name: Print the pictures
         if: always()
@@ -42,10 +48,13 @@ jobs:
           import json,os,shutil
           if os.path.exists('att/manifest.json'):
               for t in json.load(open('att/manifest.json')):
-                  for a in t.get('attachments',[]): shutil.copy('att/'+a['exportedFileName'],'shots/ui-'+a['suggestedHumanReadableName'].split('_')[0]+'.png')
+                  for a in t.get('attachments',[]): 
+                      f='att/'+a['exportedFileName']
+                      if a['suggestedHumanReadableName'].startswith('note'): print(open(f,errors='replace').read())
+                      else: shutil.copy(f,'shots/ui-'+a['suggestedHumanReadableName'].split('_')[0]+'.png')
           P
           ls -l shots; cd shots; rm -f $(ls mac-*.png | sed '$d' | awk 'NR%3') 
-          for f in $(ls ui-*.png; ls car-*.png 2>/dev/null | tail -4; ls mac-*.png 2>/dev/null | tail -6); do
+          for f in $(ls ui-*.png; md5 -r car-*.png 2>/dev/null | awk '!s[$1]++{print $2}' | tail -14; ls mac-*.png 2>/dev/null | tail -6); do
             sips -s format jpeg -s formatOptions 75 -Z 1500 "$f" --out x.jpg >/dev/null 2>&1 || continue
             echo "@@BEGIN $f"; base64 -b 4000 -i x.jpg; echo "@@END $f"
           done

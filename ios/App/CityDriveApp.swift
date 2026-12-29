@@ -44,6 +44,12 @@ struct Page: UIViewRepresentable {
             if let url = action.request.url { UIApplication.shared.open(url) }
             return nil
         }
+        #if DEBUG // for the picture tests
+        func webView(_ web: WKWebView, didFinish n: WKNavigation!) {
+            guard UserDefaults.standard.bool(forKey: "startTrip") else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { web.evaluateJavaScript("document.getElementById('main').click()") }
+        }
+        #endif
         func webView(_ web: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError error: Error) {
             guard (error as NSError).domain == NSURLErrorDomain, (error as NSError).code != NSURLErrorCancelled else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) { web.load(URLRequest(url: Page.home, cachePolicy: .returnCacheDataElseLoad)) }
