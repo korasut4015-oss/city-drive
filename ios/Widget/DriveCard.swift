@@ -42,8 +42,8 @@ struct Speed: View {
     let s: DriveAttributes.ContentState, lost: Bool, size: CGFloat
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(lost ? "--" : "\(s.speed)").font(.system(size: size, weight: .bold).monospacedDigit()).foregroundStyle(lost ? .white : s.tint)
-            Text("กม./ชม.").font(.caption2).foregroundStyle(.secondary)
+            Text(lost ? "--" : "\(s.speed)").font(.custom("Pattaya-Regular", size: size * 1.1)).foregroundStyle(lost ? .white : s.tint)
+            Text("กม./ชม.").font(.custom("BaiJamjuree-Medium", size: 11, relativeTo: .caption2)).foregroundStyle(.secondary)
         }.lineLimit(1).minimumScaleFactor(0.6)
     }
 }
@@ -54,7 +54,7 @@ struct Ahead: View {
         Group {
             if let alert = s.alert, let m = s.metres { Label("\(alert) \(m) ม.", systemImage: s.symbol).foregroundStyle(Color(red: 1, green: 0.83, blue: 0.13)) }
             else { Label("เตือนเกิน \(s.limit)", systemImage: "gauge.with.needle").foregroundStyle(.secondary) }
-        }.font(.headline).lineLimit(1).minimumScaleFactor(0.6)
+        }.font(.custom("BaiJamjuree-Bold", size: 17, relativeTo: .headline)).lineLimit(1).minimumScaleFactor(0.6)
     }
 }
 

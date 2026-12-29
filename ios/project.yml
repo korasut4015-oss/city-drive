@@ -33,4 +33,5 @@ targets:
         CFBundleDisplayName: City Drive
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts: [Pattaya-Regular.ttf, BaiJamjuree-Medium.ttf, BaiJamjuree-Bold.ttf]
         NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
